@@ -45,8 +45,7 @@ namespace Venera
         E3008_ARITHMETIC_ON_BOOL,
         E3009_CANNOT_COMPARE,
         E3010_IF_CONDITION_NOT_BOOL,
-
-        W3000_DEAD_CODE,
+        E3011_DEAD_CODE,
     };
 
     extern const char* ToString(ErrorCode code);

@@ -52,12 +52,6 @@ void Venera::Analysis::Analyser::AnalyseUnary(std::shared_ptr<Parsing::UnaryOp> 
     LanguageType type = unaryop->GetExpression()->ResolveType();
     if (type == LanguageType::Runtime)
         return;
-
-    if (!type.IsNumeric() || type.IsUnsigned())
-    {
-        Error::Report(std::format("Cannot negate a value of type {}", type.ToString()), unaryop->Token(), ErrorCode::E3007_INVALID_UNARY);
-        FileTracker::AddError(unaryop->Token().file);
-    }
 }
 
 void Venera::Analysis::Analyser::AnalyseFunction(std::shared_ptr<Parsing::FunctionDefinition> function)
@@ -86,8 +80,8 @@ bool Venera::Analysis::Analyser::AnalyseStatements(const std::vector<std::shared
         // Anything after a guaranteed return can never run, only report the first unreachable statement
         if (returns)
         {
-            Error::Report("Unreachable code", stmt->Token(), ErrorCode::W3000_DEAD_CODE);
-            FileTracker::AddWarning(stmt->Token().file);
+            Error::Report("Unreachable code", stmt->Token(), ErrorCode::E3011_DEAD_CODE);
+            FileTracker::AddError(stmt->Token().file);
             break;
         }
 
