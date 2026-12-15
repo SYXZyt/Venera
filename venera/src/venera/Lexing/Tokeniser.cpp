@@ -216,8 +216,46 @@ void Venera::Lexing::Tokeniser::Tokenise()
         {
             mTokens.push_back(std::move(BuildSingleCharToken(TokenType::OP_MUL)));
         }
+        // Inline comments
+        else if (Current() == '/' && Peek() == '/')
+        {
+            int line = mLine;
+            Advance(2);
+
+            // Now we need to read until the end of the line
+            while (Current() != '\0' && Current() != '\n')
+                Advance();
+        }
+        // Comment blocks
+        else if (Current() == '/' && Peek() == '*')
+        {
+            Advance(2);
+
+            // Make a token in case we need to report a token
+            Token token = BuildTwoCharToken("/*", TokenType::NONE);
+
+            while (true)
+            {
+                if (Current() == '*' && Peek() == '/')
+                {
+                    Advance(2);
+                    break;
+                }
+
+                Advance();
+
+                if (Current() == '\0')
+                {
+                    Error::Report("Unterminated comment block", token, ErrorCode::E1006_UNTERMINATED_COMMENT);
+                    FileTracker::AddError(mFile);
+                    break;
+                }
+            }
+
+        }
         else if (Current() == '/')
         {
+
             mTokens.push_back(std::move(BuildSingleCharToken(TokenType::OP_DIV)));
         }
         else if (Current() == '=' && Peek() == '=')

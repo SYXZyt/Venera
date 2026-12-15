@@ -15,10 +15,11 @@
 #include <venera/ANSI.h>
 
 std::string gInput = R"(
+// Hello
+/* This is a comment */
 PROGRAM DO
     DEF I32 Main DO
         RETURN 0
-        RETURN -1u
     END
 END
 )";
