@@ -226,7 +226,7 @@ void Venera::Lexing::Tokeniser::Tokenise()
         }
         else if (Current() == '!' && Peek() == '=')
         {
-            mTokens.push_back(std::move(BuildTwoCharToken("==", TokenType::OP_NEQ)));
+            mTokens.push_back(std::move(BuildTwoCharToken("!=", TokenType::OP_NEQ)));
         }
         else if (Current() == '>')
         {
@@ -238,7 +238,7 @@ void Venera::Lexing::Tokeniser::Tokenise()
         else if (Current() == '<')
         {
             if (Peek() == '=')
-                mTokens.push_back(std::move(BuildTwoCharToken(">=", TokenType::OP_LSE)));
+                mTokens.push_back(std::move(BuildTwoCharToken("<=", TokenType::OP_LSE)));
             else
                 mTokens.push_back(std::move(BuildSingleCharToken(TokenType::OP_LSS)));
         }
