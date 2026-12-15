@@ -308,7 +308,7 @@ std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseCompa
     Lexing::Token t = Current();
     std::shared_ptr left = ParseArithmetic();
 
-    while (Accept({ Lexing::TokenType::OP_EQ, Lexing::TokenType::OP_NEQ,
+    if (Accept({ Lexing::TokenType::OP_EQ, Lexing::TokenType::OP_NEQ,
         Lexing::TokenType::OP_LSS, Lexing::TokenType::OP_LSE,
         Lexing::TokenType::OP_GRT, Lexing::TokenType::OP_GRE }))
     {
@@ -319,6 +319,16 @@ std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseCompa
             return nullptr;
 
         left = std::make_shared<BinaryOp>(t, left, right, op);
+
+        if (Check({ Lexing::TokenType::OP_EQ, Lexing::TokenType::OP_NEQ,
+        Lexing::TokenType::OP_LSS, Lexing::TokenType::OP_LSE,
+        Lexing::TokenType::OP_GRT, Lexing::TokenType::OP_GRE }))
+        {
+            Error::Report("Comparisons cannot be chained", Current(), ErrorCode::E2012_CHAINED_COMPARISON);
+            FileTracker::AddError(Current().file);
+            Sync();
+            return nullptr;
+        }
     }
 
     return left;
