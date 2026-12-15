@@ -102,8 +102,9 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateBinaryOperation(const 
         return nullptr;
     }
 
-    bool isSigned = !exprType.IsUnsigned();
-    bool isFloating = binop->Left()->ResolveType().IsFloating() || binop->Right()->ResolveType().IsFloating();
+    LanguageType operandType = binop->Left()->ResolveType();
+    bool isSigned = !operandType.IsUnsigned();
+    bool isFloating = operandType.IsFloating();
 
     switch (binop->Operator().type)
     {
@@ -182,6 +183,9 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateUnaryOperation(const s
         FileTracker::AddError(unaryop->Token().file);
         return nullptr;
     }
+
+    if (unaryop->ResolveType().IsFloating())
+        return mBuilder->CreateFNeg(expr, "fneg");
 
     return mBuilder->CreateNeg(expr, "neg");
 }
