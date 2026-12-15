@@ -1,0 +1,7 @@
+// Hello
+/* This is a comment */
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN --1
+    END
+END

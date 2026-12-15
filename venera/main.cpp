@@ -1,6 +1,12 @@
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <print>
+#include <format>
+#include <filesystem>
+#include <array>
+#include <fstream>
+#include <optional>
 
 #include <venera/Lexing/TokenType.h>
 #include <venera/Lexing/Token.h>
@@ -14,22 +20,145 @@
 #include <venera/Linker.h>
 #include <venera/ANSI.h>
 
-std::string gInput = R"(
-// Hello
-/* This is a comment */
-PROGRAM DO
-    DEF I32 Main DO
-        RETURN 0
-    END
-END
-)";
-
-int main(int, char**)
+struct Options final
 {
+    std::string input;
+    std::string output;
+    bool dumpTokens = false;
+    bool dumpAst = false;
+    bool emitIr = false;
+};
+
+static void PrintUsage() {
+    std::println("{}Usage{}: venera <file.vna> {}[-o|--output <output>] [--dump-tokens] [--dump-ast] [--emit-ir]{}",
+        Venera::ANSI::Colours::Yellow,
+        Venera::ANSI::Reset(),
+        Venera::ANSI::Colours::Grey,
+        Venera::ANSI::Reset()
+    );
+}
+
+static void ReportArgError(std::string_view message) {
+    std::println("{}Error{}: {}",
+        Venera::ANSI::Colours::Red,
+        Venera::ANSI::Reset(),
+        message
+    );
+}
+
+static std::optional<Options> ParseArgs(int argc, char** argv)
+{
+    Options options;
+
+    for (int i = 1; i < argc; ++i)
+    {
+        std::string_view arg = argv[i];
+
+        if (arg == "-o" || arg == "--output")
+        {
+            if (i + 1 >= argc)
+            {
+                ReportArgError(std::format("'{}' expects an output name", arg));
+                return std::nullopt;
+            }
+
+            options.output = argv[++i];
+        }
+        else if (arg == "--dump-tokens")
+            options.dumpTokens = true;
+        else if (arg == "--dump-ast")
+            options.dumpAst = true;
+        else if (arg == "--emit-ir")
+            options.emitIr = true;
+        else if (arg.starts_with('-'))
+        {
+            ReportArgError(std::format("Unknown option '{}'", arg));
+            return std::nullopt;
+        }
+        else if (options.input.empty())
+            options.input = arg;
+        else
+        {
+            ReportArgError(std::format("Only one input file is supported, but got '{}' and '{}'", options.input, arg));
+            return std::nullopt;
+        }
+    }
+
+    if (options.input.empty())
+    {
+        PrintUsage();
+        return std::nullopt;
+    }
+
+    if (!options.input.ends_with(".vna"))
+    {
+        ReportArgError(std::format("Expected a .vna file, but got '{}'", options.input));
+        return std::nullopt;
+    }
+
+    // Default to the input's name: hello.vna -> hello(.exe)
+    if (options.output.empty())
+        options.output = std::filesystem::path(options.input).stem().string();
+
+#ifdef _WIN32
+    if (!std::filesystem::path(options.output).has_extension())
+        options.output += ".exe";
+#endif
+
+    return options;
+}
+
+static std::optional<std::string> ReadFile(const std::filesystem::path& path)
+{
+    std::ifstream stream(path, std::ios::binary);
+    if (!stream)
+        return std::nullopt;
+
+    return std::string(
+        std::istreambuf_iterator<char>(stream),
+        std::istreambuf_iterator<char>());
+}
+
+int main(int argc, char** argv)
+{
+#ifdef VENERA_DBG_DIR
+    std::filesystem::current_path(VENERA_DBG_DIR);
+#endif
+
+#ifdef VENERA_DEBUG
+    std::array<const char*, 5> args = {
+        argv[0],
+        "demo.vna",
+        "--dump-tokens",
+        "--dump-ast",
+        "--emit-ir"
+    };
+
+    argc = static_cast<int>(args.size());
+    argv = const_cast<char**>(args.data());
+#endif
+
+    std::optional<Options> options = ParseArgs(argc, argv);
+    if (!options)
+        return 1;
+
+    if (!std::filesystem::is_regular_file(options->input))
+    {
+        ReportArgError(std::format("Could not find file '{}{}{}'", Venera::ANSI::Colours::Aqua, options->input, Venera::ANSI::Reset()));
+        return 1;
+    }
+
+    std::optional<std::string> inputContents = ReadFile(options->input);
+    if (!inputContents)
+    {
+        ReportArgError(std::format("Could not read file '{}{}{}'", Venera::ANSI::Colours::Aqua, options->input, Venera::ANSI::Reset()));
+        return 1;
+    }
+
     Venera::FileTracker::Clear();
     Venera::Error::Clear();
 
-    Venera::Lexing::Tokeniser lexer(gInput, "<stdin>");
+    Venera::Lexing::Tokeniser lexer(*inputContents, options->input);
     lexer.Tokenise();
 
     if (Venera::Error::Failed())
@@ -38,8 +167,11 @@ int main(int, char**)
         return 1;
     }
 
-    for (const Venera::Lexing::Token& t : lexer.GetTokens())
-        std::println("{}", t);
+    if (options->dumpTokens)
+    {
+        for (const Venera::Lexing::Token& t : lexer.GetTokens())
+            std::println("{}", t);
+    }
 
     Venera::Parsing::Parser parser(lexer.GetTokens());
     std::shared_ptr<Venera::Parsing::Program> program = parser.Parse();
@@ -50,7 +182,8 @@ int main(int, char**)
         return 2;
     }
 
-    program->Dump(0);
+    if (options->dumpAst)
+        program->Dump(0);
 
     Venera::Analysis::Analyser analyser(program);
     analyser.Analyse();
@@ -70,21 +203,28 @@ int main(int, char**)
         return 4;
     }
 
-    std::string outputPath = "prog"
-#ifdef _WIN32
-        ".exe"
-#endif
-        ;
+    if (options->emitIr)
+        irGen.PrintIR();
 
-    if (!irGen.EmitObject("prog.o") || !Venera::Linker::Link("prog.o", outputPath))
+    std::filesystem::path outputPath = options->output;
+    if (outputPath.has_parent_path())
+        std::filesystem::create_directories(outputPath.parent_path());
+
+    std::filesystem::path objectPath = outputPath;
+    objectPath.replace_extension(".o");
+
+    bool built = irGen.EmitObject(objectPath.string()) && Venera::Linker::Link(objectPath.string(), outputPath.string());
+
+    std::error_code ignored;
+    std::filesystem::remove(objectPath, ignored);
+
+    if (!built)
     {
         Venera::Error::ReportFailedFile();
         return 5;
     }
 
-    irGen.PrintIR();
-
-    std::println("{}Built {}{}", Venera::ANSI::Colours::Green, outputPath, Venera::ANSI::Reset());
+    std::println("{}Built {}{}", Venera::ANSI::Colours::Green, outputPath.string(), Venera::ANSI::Reset());
 
     Venera::Error::ReportFailedFile();
     return 0;

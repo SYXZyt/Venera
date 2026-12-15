@@ -85,6 +85,11 @@ if(MSVC)
     endif()
 endif()
 
+target_compile_definitions(venera PRIVATE
+    $<$<CONFIG:Debug>:VENERA_DBG_DIR="${CMAKE_CURRENT_LIST_DIR}">
+    $<$<CONFIG:Debug>:VENERA_DEBUG>
+)
+
 separate_arguments(LLVM_DEFINITIONS_LIST NATIVE_COMMAND ${LLVM_DEFINITIONS})
 target_compile_definitions(venera PRIVATE ${LLVM_DEFINITIONS_LIST})
 
