@@ -10,7 +10,7 @@ namespace Venera::Parsing
         LanguageType mType;
 
     public:
-        int64 Value() const {
+        double Value() const {
             return mValue;
         }
 
