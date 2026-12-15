@@ -3,6 +3,7 @@
 #include <venera/FileTracker.h>
 #include <venera/Helpers.h>
 #include <format>
+#include <ranges>
 
 const Venera::Lexing::Token& Venera::Parsing::Parser::Current() const
 {
@@ -131,6 +132,23 @@ bool Venera::Parsing::Parser::ParseFunctionSig(Lexing::Token& outName, LanguageT
 
     return true;
 }
+
+std::vector<std::shared_ptr<Venera::Parsing::Statement>> Venera::Parsing::Parser::ParseStatementsUntil(std::initializer_list<Lexing::TokenType> terminators)
+{
+    std::vector<std::shared_ptr<Statement>> statements;
+
+    while (mCurrent < mTokens.size() && std::ranges::find(terminators, Current().type) == terminators.end())
+    {
+        std::shared_ptr stmt = ParseStatement();
+        if (!stmt)
+            break;
+
+        statements.emplace_back(std::move(stmt));
+    }
+
+    return statements;
+}
+
 
 std::tuple<std::string, bool, bool> Venera::Parsing::Parser::SplitIntegerSuffix(const std::string& lexeme)
 {
@@ -349,6 +367,60 @@ std::optional<Venera::LanguageType> Venera::Parsing::Parser::ParseType()
     return type;
 }
 
+std::shared_ptr<Venera::Parsing::If> Venera::Parsing::Parser::ParseIf()
+{
+    auto TryParseBranch = [&](std::shared_ptr<IfBranch>& branch) -> bool
+        {
+            Lexing::Token branchToken = Current();
+            std::shared_ptr cond = ParseExpression();
+
+            if (!cond)
+                return false;
+
+            if (!Expect(Lexing::TokenType::KW_DO, "Expected 'DO'", ErrorCode::E2003_EXPECTED_BLOCK))
+                return false;
+
+            branch = std::make_shared<IfBranch>(std::move(branchToken), std::move(cond), std::move(ParseStatementsUntil({ Lexing::TokenType::KW_END, Lexing::TokenType::KW_ELSE })));
+            return true;
+        };
+
+    Lexing::Token ifToken = Last();
+
+    std::vector<std::shared_ptr<IfBranch>> branches;
+    std::optional<std::vector<std::shared_ptr<Statement>>> elseBody;
+
+    std::shared_ptr<IfBranch> first;
+    if (!TryParseBranch(first))
+        return nullptr;
+
+    branches.push_back(first);
+
+    while (Accept(Lexing::TokenType::KW_ELSE))
+    {
+        if (Accept(Lexing::TokenType::KW_IF))
+        {
+            std::shared_ptr<IfBranch> next;
+            if (!TryParseBranch(next))
+                return nullptr;
+
+            branches.push_back(next);
+        }
+        else
+        {
+            if (!Expect(Lexing::TokenType::KW_DO, "Expected 'DO'", ErrorCode::E2003_EXPECTED_BLOCK))
+                return nullptr;
+
+            elseBody = ParseStatementsUntil({ Lexing::TokenType::KW_END });
+            break;
+        }
+    }
+
+    if (!Expect(Lexing::TokenType::KW_END, "Expected 'END'", ErrorCode::E2003_EXPECTED_BLOCK))
+        return nullptr;
+
+    return std::make_shared<If>(std::move(ifToken), std::move(branches), std::move(elseBody));
+}
+
 std::shared_ptr<Venera::Parsing::Block> Venera::Parsing::Parser::ParseBlock()
 {
     if (!Expect(Lexing::TokenType::KW_DO, "Expected 'DO'", ErrorCode::E2003_EXPECTED_BLOCK))
@@ -386,6 +458,17 @@ std::shared_ptr<Venera::Parsing::Statement> Venera::Parsing::Parser::ParseStatem
     else if (Check(Lexing::TokenType::KW_DO))
     {
         return ParseBlock();
+    }
+    else if (Accept(Lexing::TokenType::KW_IF))
+    {
+        return ParseIf();
+    }
+    else if (Check(Lexing::TokenType::KW_ELSE))
+    {
+        Error::Report("'else' cannot appear outside of 'if' block");
+        FileTracker::AddError(Current().file);
+        Sync();
+        return nullptr;
     }
     else
     {

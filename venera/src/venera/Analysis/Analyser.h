@@ -15,8 +15,10 @@ namespace Venera::Analysis
 
         void AnalyseFunction(std::shared_ptr<Parsing::FunctionDefinition> function);
 
+        bool AnalyseStatements(const std::vector<std::shared_ptr<Parsing::Statement>>& statements);
         bool AnalyseBlock(std::shared_ptr<Parsing::Block> block);
         void AnalyseReturn(std::shared_ptr<Parsing::Return> ret);
+        bool AnalyseIf(std::shared_ptr<Parsing::If> _if);
 
         bool TryCoerceLiteral(const std::shared_ptr<Parsing::Expression>& value, const LanguageType& expected);
 

@@ -9,6 +9,7 @@
 #include <llvm/Support/FileSystem.h>
 #include <llvm/IR/LegacyPassManager.h>
 #include <llvm/MC/TargetRegistry.h>
+#include <llvm/Config/llvm-config.h>
 
 llvm::Type* Venera::CodeGeneration::IRGenerator::MapType(const LanguageType& type) const
 {
@@ -185,6 +186,18 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateUnaryOperation(const s
     return mBuilder->CreateNeg(expr, "neg");
 }
 
+void Venera::CodeGeneration::IRGenerator::GenerateStatements(const std::vector<std::shared_ptr<Parsing::Statement>>& stmts)
+{
+    for (const auto& stmt : stmts)
+    {
+        // If a return has been generated, no following statements will ever run so don't generate
+        if (mBuilder->GetInsertBlock()->getTerminator())
+            break;
+
+        GenerateStatement(stmt);
+    }
+}
+
 void Venera::CodeGeneration::IRGenerator::GenerateStatement(const std::shared_ptr<Parsing::Statement>& stmt)
 {
     if (std::shared_ptr ret = std::dynamic_pointer_cast<Parsing::Return>(stmt))
@@ -205,6 +218,10 @@ void Venera::CodeGeneration::IRGenerator::GenerateStatement(const std::shared_pt
     {
         GenerateBlock(block);
     }
+    else if (std::shared_ptr _if = std::dynamic_pointer_cast<Parsing::If>(stmt))
+    {
+        GenerateIf(_if);
+    }
     else
     {
         Error::Report("No generator for statement", stmt->Token(), ErrorCode::E0003_INTERNAL_COMPILER_ERROR);
@@ -212,10 +229,75 @@ void Venera::CodeGeneration::IRGenerator::GenerateStatement(const std::shared_pt
     }
 }
 
-void Venera::CodeGeneration::IRGenerator::GenerateBlock(const std::shared_ptr<Parsing::Block>& block)
+void Venera::CodeGeneration::IRGenerator::GenerateBlock(const std::shared_ptr<Parsing::Block>& block) {
+    GenerateStatements(block->Statements());
+}
+
+void Venera::CodeGeneration::IRGenerator::GenerateIf(const std::shared_ptr<Parsing::If>& _if)
 {
-    for (const std::shared_ptr<Parsing::Statement>& stmt : block->Statements())
-        GenerateStatement(stmt);
+    llvm::BasicBlock* mergeBB = llvm::BasicBlock::Create(*mContext, "if.end");
+    bool mergeReachable = false;
+
+    auto branchToMerge = [&]()
+        {
+            if (!mBuilder->GetInsertBlock()->getTerminator())
+            {
+                mBuilder->CreateBr(mergeBB);
+                mergeReachable = true;
+            }
+        };
+
+    const auto& branches = _if->Branches();
+    for (size_t i = 0; i < branches.size(); ++i)
+    {
+        llvm::Value* cond = GenerateExpression(branches[i]->Condition());
+        if (!cond)
+        {
+            delete mergeBB;
+            return;
+        }
+
+        llvm::BasicBlock* thenBB = llvm::BasicBlock::Create(*mContext, "if.then", mCurrentFunction);
+
+        // Where control goes when this condition is false
+        llvm::BasicBlock* nextBB;
+
+        if (i + 1 < branches.size())
+            nextBB = llvm::BasicBlock::Create(*mContext, "if.elif");
+        else if (_if->ElseBranch())
+            nextBB = llvm::BasicBlock::Create(*mContext, "if.else");
+        else
+        {
+            nextBB = mergeBB;
+            mergeReachable = true;
+        }
+
+        mBuilder->CreateCondBr(cond, thenBB, nextBB);
+
+        mBuilder->SetInsertPoint(thenBB);
+        GenerateStatements(branches[i]->Body());
+        branchToMerge();
+
+        if (nextBB != mergeBB)
+        {
+            nextBB->insertInto(mCurrentFunction);
+            mBuilder->SetInsertPoint(nextBB);
+        }
+    }
+
+    if (_if->ElseBranch())
+    {
+        GenerateStatements(*_if->ElseBranch());
+        branchToMerge();
+    }
+
+    if (mergeReachable)
+    {
+        mergeBB->insertInto(mCurrentFunction);
+        mBuilder->SetInsertPoint(mergeBB);
+    }
+    else
+        delete mergeBB; // every path returned, so the block is unused
 }
 
 llvm::Function* Venera::CodeGeneration::IRGenerator::GenerateFunction(const std::shared_ptr<Parsing::FunctionDefinition>& func)
@@ -236,7 +318,7 @@ llvm::Function* Venera::CodeGeneration::IRGenerator::GenerateFunction(const std:
 
     if (!mBuilder->GetInsertBlock()->getTerminator())
     {
-        // TODO: Add mBuilder->CreateRetVoid(); once VOID is implemented    
+        /// @todo: Add mBuilder->CreateRetVoid(); once VOID is implemented    
     }
 
     if (llvm::verifyFunction(*fn, &llvm::errs()))
@@ -275,7 +357,9 @@ bool Venera::CodeGeneration::IRGenerator::EmitObject(const std::string& path)
     llvm::InitializeNativeTarget();
     llvm::InitializeNativeTargetAsmPrinter();
 
-    llvm::Triple triple(llvm::sys::getDefaultTargetTriple());
+    llvm::Triple tripleObj(llvm::sys::getDefaultTargetTriple());
+    const std::string& triple = tripleObj.str();
+
     mModule->setTargetTriple(triple);
 
     std::string error;

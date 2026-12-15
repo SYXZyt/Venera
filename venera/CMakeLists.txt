@@ -69,13 +69,20 @@ add_executable(venera main.cpp
         src/venera/Parsing/Ast/UnaryOp.cpp
         src/venera/Parsing/Ast/Boolean.h
         src/venera/Parsing/Ast/Boolean.cpp
-)
+ "src/venera/Parsing/Ast/IfBranch.h" "src/venera/Parsing/Ast/IfBranch.cpp" "src/venera/Parsing/Ast/If.h" "src/venera/Parsing/Ast/If.cpp")
 
 target_include_directories(venera PUBLIC src)
 target_include_directories(venera SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
 
 if(MSVC)
     target_compile_options(venera PRIVATE /external:W0)
+
+    # A Release-built LLVM uses the release CRT (/MD, _ITERATOR_DEBUG_LEVEL=0).
+    # Match it in every config so Debug builds can link; debug info is unaffected.
+    if(NOT LLVM_BUILD_TYPE STREQUAL "Debug")
+        set_target_properties(venera PROPERTIES MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
+        target_compile_definitions(venera PRIVATE _ITERATOR_DEBUG_LEVEL=0)
+    endif()
 endif()
 
 separate_arguments(LLVM_DEFINITIONS_LIST NATIVE_COMMAND ${LLVM_DEFINITIONS})

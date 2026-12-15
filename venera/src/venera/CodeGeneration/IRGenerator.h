@@ -24,8 +24,10 @@ namespace Venera::CodeGeneration
         llvm::Value* GenerateBinaryOperation(const std::shared_ptr<Parsing::BinaryOp>& binop);
         llvm::Value* GenerateUnaryOperation(const std::shared_ptr<Parsing::UnaryOp>& unaryop);
 
+        void GenerateStatements(const std::vector<std::shared_ptr<Parsing::Statement>>& stmts);
         void GenerateStatement(const std::shared_ptr<Parsing::Statement>& stmt);
         void GenerateBlock(const std::shared_ptr<Parsing::Block>& block);
+        void GenerateIf(const std::shared_ptr<Parsing::If>& _if);
 
         llvm::Function* GenerateFunction(const std::shared_ptr<Parsing::FunctionDefinition>& func);
 

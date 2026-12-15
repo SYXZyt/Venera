@@ -15,6 +15,8 @@ const char* Venera::Lexing::ToString(TokenType type)
         TOKEN(KW_END);
         TOKEN(KW_NAME);
         TOKEN(KW_RETURN);
+        TOKEN(KW_IF);
+        TOKEN(KW_ELSE);
         TOKEN(OP_ADD);
         TOKEN(OP_SUB);
         TOKEN(OP_MUL);

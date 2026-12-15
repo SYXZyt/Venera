@@ -17,6 +17,8 @@ namespace Venera::Lexing
         KW_END,
         KW_NAME,
         KW_RETURN,
+        KW_IF,
+        KW_ELSE,
 
         OP_ADD,
         OP_SUB,

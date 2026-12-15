@@ -52,6 +52,8 @@ namespace Venera::Parsing
 
         bool ParseFunctionSig(Lexing::Token& outName, LanguageType& outReturnType);
 
+        std::vector<std::shared_ptr<Statement>> ParseStatementsUntil(std::initializer_list<Lexing::TokenType> terminators);
+
         std::tuple<std::string /* digits */, bool /* isUnsigned */, bool /* isForced64 */ > SplitIntegerSuffix(const std::string& lexeme);
 
         std::shared_ptr<Integer> ParseBase10();
@@ -68,6 +70,7 @@ namespace Venera::Parsing
 
         std::optional<LanguageType> ParseType();
 
+        std::shared_ptr<If> ParseIf();
         std::shared_ptr<Block> ParseBlock();
         std::shared_ptr<Statement> ParseStatement();
 

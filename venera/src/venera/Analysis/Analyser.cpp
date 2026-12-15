@@ -74,9 +74,14 @@ void Venera::Analysis::Analyser::AnalyseFunction(std::shared_ptr<Parsing::Functi
 
 bool Venera::Analysis::Analyser::AnalyseBlock(std::shared_ptr<Parsing::Block> block)
 {
+    return AnalyseStatements(block->Statements());
+}
+
+bool Venera::Analysis::Analyser::AnalyseStatements(const std::vector<std::shared_ptr<Parsing::Statement>>& statements)
+{
     bool returns = false;
 
-    for (const std::shared_ptr<Parsing::Statement>& stmt : block->Statements())
+    for (const std::shared_ptr<Parsing::Statement>& stmt : statements)
     {
         // Anything after a guaranteed return can never run, only report the first unreachable statement
         if (returns)
@@ -94,6 +99,10 @@ bool Venera::Analysis::Analyser::AnalyseBlock(std::shared_ptr<Parsing::Block> bl
         else if (std::shared_ptr inner = std::dynamic_pointer_cast<Parsing::Block>(stmt))
         {
             returns = AnalyseBlock(inner);
+        }
+        else if (std::shared_ptr _if = std::dynamic_pointer_cast<Parsing::If>(stmt))
+        {
+            returns = AnalyseIf(_if);
         }
     }
 
@@ -139,6 +148,32 @@ void Venera::Analysis::Analyser::AnalyseReturn(std::shared_ptr<Parsing::Return> 
         Error::Report(std::format("Function '{}' returns {} but the return value is {}", mCurrentFunction->Name().lexeme, expected.ToString(), type.ToString()), value->Token(), ErrorCode::E3002_RETURN_TYPE_MISMATCH);
         FileTracker::AddError(value->Token().file);
     }
+}
+
+bool Venera::Analysis::Analyser::AnalyseIf(std::shared_ptr<Parsing::If> _if)
+{
+    bool allBranchesReturn = true;
+
+    for (const std::shared_ptr<Parsing::IfBranch>& branch : _if->Branches())
+    {
+        AnalyseExpression(branch->Condition());
+        LanguageType conditionType = branch->Condition()->ResolveType();
+
+        if (conditionType != LanguageType::Runtime && conditionType != LanguageType::Boolean)
+        {
+            Error::Report(std::format("'IF' condition must be 'BOOL', but got '{}'", conditionType.ToString()), branch->Token(), ErrorCode::E3010_IF_CONDITION_NOT_BOOL);
+            FileTracker::AddError(branch->Token().file);
+        }
+
+        if (!AnalyseStatements(branch->Body()))
+            allBranchesReturn = false;
+    }
+
+    const std::optional<std::vector<std::shared_ptr<Parsing::Statement>>>& elseBranch = _if->ElseBranch();
+    if (!elseBranch)
+        return false;
+
+    return AnalyseStatements(*elseBranch) && allBranchesReturn;
 }
 
 void Venera::Analysis::Analyser::Analyse()

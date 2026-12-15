@@ -6,10 +6,15 @@
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug"
+        "CMAKE_BUILD_TYPE": "Debug",
+        "LLVM_DIR": "C:/llvm/lib/cmake/llvm"
+      },
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
       },
       "toolset": {
-        "value": "version=14.44",
+        "value": "host=x64",
         "strategy": "external"
       },
       "condition": {
@@ -23,10 +28,15 @@
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release"
+        "CMAKE_BUILD_TYPE": "Release",
+        "LLVM_DIR": "C:/llvm/lib/cmake/llvm"
+      },
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
       },
       "toolset": {
-        "value": "version=14.44",
+        "value": "host=x64",
         "strategy": "external"
       },
       "condition": {

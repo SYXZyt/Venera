@@ -16,16 +16,14 @@
 
 std::string gInput = R"(
 PROGRAM DO
-    DEF BOOL True DO
-        RETURN 1 == 1
-    END
-
-    DEF BOOL False DO
-        RETURN 1. != 1.
-    END
-
     DEF I32 Main DO
-        RETURN 0
+        IF 0 == 0 DO
+            RETURN 0
+        ELSE IF 1 == 1 DO
+            RETURN 1         
+        ELSE DO
+            RETURN 2
+        END
     END
 END
 )";

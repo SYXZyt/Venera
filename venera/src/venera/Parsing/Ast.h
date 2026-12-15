@@ -10,3 +10,5 @@
 #include <venera/Parsing/Ast/BinaryOp.h>
 #include <venera/Parsing/Ast/UnaryOp.h>
 #include <venera/Parsing/Ast/Boolean.h>
+#include <venera/Parsing/Ast/IfBranch.h>
+#include <venera/Parsing/Ast/If.h>

@@ -20,6 +20,8 @@ namespace Venera::Lexing
             { "END", TokenType::KW_END },
             { "NAME", TokenType::KW_END },
             { "RETURN", TokenType::KW_RETURN },
+            { "IF", TokenType::KW_IF },
+            { "ELSE", TokenType::KW_ELSE },
 
             { "U8", TokenType::TY_U8 },
             { "U16", TokenType::TY_U16 },
