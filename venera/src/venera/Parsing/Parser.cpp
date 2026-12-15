@@ -255,7 +255,7 @@ std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseUnary
     if (Accept(Lexing::TokenType::OP_SUB))
     {
         Lexing::Token t = Last();
-        std::shared_ptr expr = ParseExpression();
+        std::shared_ptr expr = ParseUnary();
         if (!expr)
             return nullptr;
 

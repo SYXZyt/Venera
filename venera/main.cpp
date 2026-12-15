@@ -17,13 +17,7 @@
 std::string gInput = R"(
 PROGRAM DO
     DEF I32 Main DO
-        IF 0 == 0 DO
-            RETURN 0
-        ELSE IF 1 == 1 DO
-            RETURN 1         
-        ELSE DO
-            RETURN 2
-        END
+        RETURN -1 + 2
     END
 END
 )";
