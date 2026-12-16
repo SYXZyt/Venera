@@ -139,7 +139,7 @@ bool Venera::Analysis::Analyser::TryCoerceLiteral(const std::shared_ptr<Parsing:
     if (!literal)
         return false;
 
-    if (!expected.FitsUnsignedValue((uint64)literal->Value()))
+    if (!expected.FitsUnsignedValue(literal->Value()))
     {
         Error::Report(std::format("Literal '{}' does not fit in {}", literal->Value(), expected.ToString()), value->Token(), ErrorCode::E3004_LITERAL_DOES_NOT_FIT);
         FileTracker::AddError(value->Token().file);

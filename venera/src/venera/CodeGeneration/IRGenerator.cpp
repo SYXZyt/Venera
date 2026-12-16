@@ -45,7 +45,7 @@ llvm::Type* Venera::CodeGeneration::IRGenerator::MapType(const LanguageType& typ
 llvm::Constant* Venera::CodeGeneration::IRGenerator::GenerateInteger(const std::shared_ptr<Parsing::Integer>& integer)
 {
     llvm::Type* type = MapType(integer->GetType());
-    return llvm::ConstantInt::get(type, integer->Value(), !integer->GetType().IsUnsigned());
+    return llvm::ConstantInt::get(type, integer->Value(), false);
 }
 
 llvm::Constant* Venera::CodeGeneration::IRGenerator::GenerateFloat(const std::shared_ptr<Parsing::Floating>& floating)

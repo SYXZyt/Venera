@@ -10,6 +10,7 @@ namespace Venera
         INVALID,
         PRIMITIVE,
         FUNCTION,
+        UNTYPED_INT, // An integer with no type suffix
     };
 
     struct LanguageType final
@@ -27,6 +28,7 @@ namespace Venera
         static LanguageType Float32;
         static LanguageType Float64;
         static LanguageType Boolean;
+        static LanguageType Untyped;
 
         LanguageTypeKind kind = LanguageTypeKind::INVALID;
         Lexing::TokenType primitiveType = Lexing::TokenType::NONE;

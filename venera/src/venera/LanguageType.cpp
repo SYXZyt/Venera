@@ -21,6 +21,7 @@ Venera::LanguageType Venera::LanguageType::UInt64 = { .kind = LanguageTypeKind::
 Venera::LanguageType Venera::LanguageType::Float32 = { .kind = LanguageTypeKind::PRIMITIVE, .primitiveType = TokenType::TY_F32 };
 Venera::LanguageType Venera::LanguageType::Float64 = { .kind = LanguageTypeKind::PRIMITIVE, .primitiveType = TokenType::TY_F64 };
 Venera::LanguageType Venera::LanguageType::Boolean = { .kind = LanguageTypeKind::PRIMITIVE, .primitiveType = TokenType::TY_BOOL };
+Venera::LanguageType Venera::LanguageType::Untyped = { .kind = LanguageTypeKind::UNTYPED_INT };
 
 std::string Venera::LanguageType::ToString() const
 {
@@ -75,6 +76,10 @@ std::string Venera::LanguageType::ToString() const
 
         case LanguageTypeKind::FUNCTION:
             ss << "<function>";
+            break;
+
+        case LanguageTypeKind::UNTYPED_INT:
+            ss << "<untyped int>";
             break;
 
         case LanguageTypeKind::INVALID:

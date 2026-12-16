@@ -149,7 +149,6 @@ std::vector<std::shared_ptr<Venera::Parsing::Statement>> Venera::Parsing::Parser
     return statements;
 }
 
-
 std::tuple<std::string, bool, bool> Venera::Parsing::Parser::SplitIntegerSuffix(const std::string& lexeme)
 {
     if (lexeme.ends_with("ul") || lexeme.ends_with("lu"))
@@ -181,11 +180,11 @@ std::shared_ptr<Venera::Parsing::Integer> Venera::Parsing::Parser::ParseBase10()
 
     if (isUnsigned)
     {
-        LanguageType unsignedType = isLong || raw > UINT32_MAX ? LanguageType::UInt64 : LanguageType::UInt32;
-        return std::make_shared<Integer>(token, (int64)raw, unsignedType);
+        LanguageType type = isLong || raw > UINT32_MAX ? LanguageType::UInt64 : LanguageType::UInt32;
+        return std::make_shared<Integer>(token, raw, type);
     }
 
-    if (raw > INT64_MAX)
+    if (isLong && raw > INT64_MAX)
     {
         Error::Report(std::format("Integer literal '{}' is out of range", token.lexeme), token, ErrorCode::E2006_LITERAL_OUT_OF_RANGE);
         FileTracker::AddError(token.file);
@@ -194,8 +193,7 @@ std::shared_ptr<Venera::Parsing::Integer> Venera::Parsing::Parser::ParseBase10()
         return nullptr;
     }
 
-    LanguageType type = isLong || raw > INT32_MAX ? LanguageType::Int64 : LanguageType::Int32;
-    return std::make_shared<Integer>(token, (int64)raw, type);
+    return std::make_shared<Integer>(token, raw, isLong ? LanguageType::Int64 : LanguageType::Untyped);
 }
 
 std::shared_ptr<Venera::Parsing::Floating> Venera::Parsing::Parser::ParseFloating()

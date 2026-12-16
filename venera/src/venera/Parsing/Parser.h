@@ -54,7 +54,7 @@ namespace Venera::Parsing
 
         std::vector<std::shared_ptr<Statement>> ParseStatementsUntil(std::initializer_list<Lexing::TokenType> terminators);
 
-        std::tuple<std::string /* digits */, bool /* isUnsigned */, bool /* isForced64 */ > SplitIntegerSuffix(const std::string& lexeme);
+        std::tuple<std::string /* digits */, bool /* isUnsigned */, bool /* isForced64 */> SplitIntegerSuffix(const std::string& lexeme);
 
         std::shared_ptr<Integer> ParseBase10();
         std::shared_ptr<Floating> ParseFloating();
