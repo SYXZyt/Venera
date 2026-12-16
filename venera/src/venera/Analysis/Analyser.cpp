@@ -1,5 +1,4 @@
 #include "Analyser.h"
-#include "Analyser.h"
 #include <venera/Error.h>
 #include <venera/FileTracker.h>
 #include <format>
@@ -137,6 +136,9 @@ Venera::LanguageType Venera::Analysis::Analyser::CheckBinary(Parsing::BinaryOp& 
         }
 
         LanguageType common = LanguageType::CommonNumericType(lt, rt);
+        if (common == LanguageType::Runtime)
+            return LanguageType::Runtime;
+
         Coerce(binary.LeftSlot(), common);
         Coerce(binary.RightSlot(), common);
         return common;
@@ -159,6 +161,9 @@ Venera::LanguageType Venera::Analysis::Analyser::CheckBinary(Parsing::BinaryOp& 
         if (lt.IsNumeric() && rt.IsNumeric())
         {
             LanguageType common = LanguageType::CommonNumericType(lt, rt);
+            if (common == LanguageType::Runtime)
+                return LanguageType::Runtime;
+
             Coerce(binary.LeftSlot(), common);
             Coerce(binary.RightSlot(), common);
 

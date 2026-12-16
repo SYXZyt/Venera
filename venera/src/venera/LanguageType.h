@@ -49,6 +49,7 @@ namespace Venera
 
         uint32 BitWidth() const;
 
+        // The type both operands convert to (spec 4.4), or Runtime if either isn't numeric
         static LanguageType CommonNumericType(const LanguageType& a, const LanguageType& b);
     };
 }

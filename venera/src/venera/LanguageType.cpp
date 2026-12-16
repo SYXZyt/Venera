@@ -186,11 +186,19 @@ uint32 Venera::LanguageType::BitWidth() const
 {
     switch (primitiveType)
     {
+    case Lexing::TokenType::TY_I8:
+    case Lexing::TokenType::TY_U8:
+        return 8;
+    case Lexing::TokenType::TY_I16:
+    case Lexing::TokenType::TY_U16:
+        return 16;
     case Lexing::TokenType::TY_I32:
     case Lexing::TokenType::TY_U32:
+    case Lexing::TokenType::TY_F32:
         return 32;
     case Lexing::TokenType::TY_I64:
     case Lexing::TokenType::TY_U64:
+    case Lexing::TokenType::TY_F64:
         return 64;
     default:
         return 0;
@@ -199,9 +207,23 @@ uint32 Venera::LanguageType::BitWidth() const
 
 Venera::LanguageType Venera::LanguageType::CommonNumericType(const LanguageType& a, const LanguageType& b)
 {
-    if (!a.IsNumeric() || !b.IsNumeric() || a != b)
+    if (!a.IsNumeric() || !b.IsNumeric())
         return LanguageType::Runtime;
 
-    // In the future we'll have to handle numeric coercion
+    if (a.IsFloating() || b.IsFloating())
+    {
+        if (a.IsFloating() && b.IsFloating())
+            return a.BitWidth() >= b.BitWidth() ? a : b; // Double wins over floats
+
+        return a.IsFloating() ? a : b; // If either is a float, then float wins
+    }
+
+    // The wider integer wins
+    if (a.BitWidth() != b.BitWidth())
+        return a.BitWidth() > b.BitWidth() ? a : b;
+
+    if (a.IsUnsigned() != b.IsUnsigned())
+        return a.IsUnsigned() ? a : b;
+
     return a;
 }
