@@ -202,7 +202,6 @@ void Venera::Lexing::Tokeniser::Tokenise()
             {
                 Error::Report("Expected hex literal after '$'", BuildSingleCharToken(TokenType::NONE), ErrorCode::E1001_EXPECTED_NUMERIC_AFTER_HEX);
                 FileTracker::AddError(mFile);
-                Advance();
                 continue;
             }
 
@@ -273,8 +272,11 @@ void Venera::Lexing::Tokeniser::Tokenise()
         }
         else if (Current() == '/')
         {
-
             mTokens.push_back(std::move(BuildSingleCharToken(TokenType::OP_DIV)));
+        }
+        else if (Current() == '%')
+        {
+            mTokens.push_back(std::move(BuildSingleCharToken(TokenType::OP_MOD)));
         }
         else if (Current() == '=' && Peek() == '=')
         {
