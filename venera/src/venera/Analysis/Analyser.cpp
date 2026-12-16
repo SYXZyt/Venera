@@ -32,7 +32,7 @@ void Venera::Analysis::Analyser::AnalyseBinary(std::shared_ptr<Parsing::BinaryOp
             lhs != rhs
             )
         {
-            Error::Report(std::format("Cannot compare types '{} and '{}''", lhs.ToString(), rhs.ToString()), binaryop->Token(), ErrorCode::E3009_CANNOT_COMPARE);
+            Error::Report(std::format("Cannot compare types '{} and '{}'", lhs.ToString(), rhs.ToString()), binaryop->Token(), ErrorCode::E3009_CANNOT_COMPARE);
             FileTracker::AddError(binaryop->Token().file);
         }
 

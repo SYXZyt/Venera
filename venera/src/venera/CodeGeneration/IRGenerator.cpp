@@ -109,15 +109,27 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateBinaryOperation(const 
     switch (binop->Operator().type)
     {
         case Lexing::TokenType::OP_ADD:
+            if (isFloating)
+                return mBuilder->CreateFAdd(lhs, rhs, "fadd");
+
             return mBuilder->CreateAdd(lhs, rhs, "add");
 
         case Lexing::TokenType::OP_SUB:
+            if (isFloating)
+                return mBuilder->CreateFSub(lhs, rhs, "fsub");
+
             return mBuilder->CreateSub(lhs, rhs, "sub");
 
         case Lexing::TokenType::OP_MUL:
+            if (isFloating)
+                return mBuilder->CreateFMul(lhs, rhs, "fmul");
+
             return mBuilder->CreateMul(lhs, rhs, "mul");
 
         case Lexing::TokenType::OP_DIV:
+            if (isFloating)
+                return mBuilder->CreateFDiv(lhs, rhs, "fdiv");
+
             return isSigned ? mBuilder->CreateSDiv(lhs, rhs, "div") : mBuilder->CreateUDiv(lhs, rhs, "div");
 
         case Lexing::TokenType::OP_EQ:

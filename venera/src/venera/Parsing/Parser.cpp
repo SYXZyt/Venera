@@ -215,7 +215,7 @@ std::shared_ptr<Venera::Parsing::Floating> Venera::Parsing::Parser::ParseFloatin
         return nullptr;
     }
 
-    return std::make_shared<Floating>(token, raw);
+    return std::make_shared<Floating>(token, raw, isFloat ? LanguageType::Float32 : LanguageType::Float64);
 }
 
 std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParsePrimary()

@@ -15,10 +15,10 @@ namespace Venera::Parsing
 
         void Dump(int indent) override;
 
-        Floating(Lexing::Token token, double value) :
+        Floating(Lexing::Token token, double value, LanguageType type) :
             Expression(std::move(token)),
             mValue(value) {
-            mType = LanguageType::Float64;
+            mType = std::move(type);
         }
     };
 }
