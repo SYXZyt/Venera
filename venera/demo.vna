@@ -1,5 +1,5 @@
 PROGRAM DO
     DEF I32 Main DO
-        RETURN $14lu
+        RETURN CAST CAST $14lu AS F64 AS I32
     END
 END

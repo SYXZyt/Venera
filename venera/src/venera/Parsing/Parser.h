@@ -59,14 +59,22 @@ namespace Venera::Parsing
         std::shared_ptr<Integer> ParseBaseX(size_t base);
         std::shared_ptr<Floating> ParseFloating();
 
-        std::shared_ptr<Expression> ParsePrimary();
-        std::shared_ptr<Expression> ParseFactor();
-        std::shared_ptr<Expression> ParseUnary();
-        std::shared_ptr<Expression> ParseTerm();
-        std::shared_ptr<Expression> ParseArithmetic();
-        std::shared_ptr<Expression> ParseComparison();
-
         std::shared_ptr<Expression> ParseExpression();
+        std::shared_ptr<Expression> ParseOr();
+        std::shared_ptr<Expression> ParseAnd();
+        std::shared_ptr<Expression> ParseNot();
+        std::shared_ptr<Expression> ParseComparison();
+        std::shared_ptr<Expression> ParseBitOr();
+        std::shared_ptr<Expression> ParseBitXor();
+        std::shared_ptr<Expression> ParseBitAnd();
+        std::shared_ptr<Expression> ParseShift();
+        std::shared_ptr<Expression> ParseAdd();
+        std::shared_ptr<Expression> ParseMul();
+        std::shared_ptr<Expression> ParseUnary();
+        std::shared_ptr<Expression> ParsePostfix();
+        std::shared_ptr<Expression> ParseFactor();
+        std::shared_ptr<Expression> ParsePrimary();
+
 
         std::optional<LanguageType> ParseType();
 

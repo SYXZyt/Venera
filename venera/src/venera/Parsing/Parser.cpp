@@ -1,4 +1,10 @@
 #include "Parser.h"
+#include "Parser.h"
+#include "Parser.h"
+#include "Parser.h"
+#include "Parser.h"
+#include "Parser.h"
+#include "Parser.h"
 #include <venera/Error.h>
 #include <venera/FileTracker.h>
 #include <venera/Helpers.h>
@@ -252,7 +258,7 @@ std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseFacto
 
 std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseUnary()
 {
-    if (Accept(Lexing::TokenType::OP_SUB))
+    if (Accept({ Lexing::TokenType::OP_SUB, Lexing::TokenType::KW_BNOT }))
     {
         Lexing::Token t = Last();
         std::shared_ptr expr = ParseUnary();
@@ -261,16 +267,36 @@ std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseUnary
 
         return std::make_shared<UnaryOp>(t, expr);
     }
+    else if (Accept(Lexing::TokenType::KW_CAST))
+    {
+        std::shared_ptr expr = ParseUnary();
+        if (!expr)
+            return nullptr;
 
+        if (!Expect(Lexing::TokenType::KW_AS, "Expected 'AS' after cast expression", ErrorCode::E2013_EXPECTED_AS))
+            return nullptr;
+
+        std::optional type = ParseType();
+        if (!type)
+            return nullptr;
+
+        return std::make_shared<Cast>(expr, *type, true);
+    }
+
+    return ParsePostfix();
+}
+
+std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParsePostfix()
+{
     return ParseFactor();
 }
 
-std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseTerm()
+std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseMul()
 {
     Lexing::Token t = Current();
     std::shared_ptr left = ParseUnary();
 
-    while (Accept({ Lexing::TokenType::OP_MUL, Lexing::TokenType::OP_DIV }))
+    while (Accept({ Lexing::TokenType::OP_MUL, Lexing::TokenType::OP_DIV, Lexing::TokenType::OP_MOD }))
     {
         Lexing::Token op = Last();
 
@@ -284,16 +310,16 @@ std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseTerm(
     return left;
 }
 
-std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseArithmetic()
+std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseAdd()
 {
     Lexing::Token t = Current();
-    std::shared_ptr left = ParseTerm();
+    std::shared_ptr left = ParseMul();
 
     while (Accept({ Lexing::TokenType::OP_ADD, Lexing::TokenType::OP_SUB }))
     {
         Lexing::Token op = Last();
 
-        std::shared_ptr right = ParseTerm();
+        std::shared_ptr right = ParseMul();
         if (!right)
             return nullptr;
 
@@ -306,7 +332,7 @@ std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseArith
 std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseComparison()
 {
     Lexing::Token t = Current();
-    std::shared_ptr left = ParseArithmetic();
+    std::shared_ptr left = ParseBitOr();
 
     if (Accept({ Lexing::TokenType::OP_EQ, Lexing::TokenType::OP_NEQ,
         Lexing::TokenType::OP_LSS, Lexing::TokenType::OP_LSE,
@@ -314,7 +340,7 @@ std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseCompa
     {
         Lexing::Token op = Last();
 
-        std::shared_ptr right = ParseArithmetic();
+        std::shared_ptr right = ParseBitOr();
         if (!right)
             return nullptr;
 
@@ -334,8 +360,156 @@ std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseCompa
     return left;
 }
 
+std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseBitOr()
+{
+    Lexing::Token t = Current();
+
+    std::shared_ptr left = ParseBitXor();
+    if (!left)
+        return nullptr;
+
+    while (Accept(Lexing::TokenType::KW_BOR))
+    {
+        Lexing::Token op = Last();
+
+        std::shared_ptr right = ParseBitXor();
+        if (!right)
+            return nullptr;
+
+        left = std::make_shared<BinaryOp>(t, left, right, op);
+    }
+
+    return left;
+}
+
+std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseBitXor()
+{
+    Lexing::Token t = Current();
+
+    std::shared_ptr left = ParseBitAnd();
+    if (!left)
+        return nullptr;
+
+    while (Accept(Lexing::TokenType::KW_BXOR))
+    {
+        Lexing::Token op = Last();
+
+        std::shared_ptr right = ParseBitAnd();
+        if (!right)
+            return nullptr;
+
+        left = std::make_shared<BinaryOp>(t, left, right, op);
+    }
+
+    return left;
+}
+
+std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseBitAnd()
+{
+    Lexing::Token t = Current();
+
+    std::shared_ptr left = ParseShift();
+    if (!left)
+        return nullptr;
+
+    while (Accept(Lexing::TokenType::KW_BAND))
+    {
+        Lexing::Token op = Last();
+
+        std::shared_ptr right = ParseShift();
+        if (!right)
+            return nullptr;
+
+        left = std::make_shared<BinaryOp>(t, left, right, op);
+    }
+
+    return left;
+}
+
+std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseShift()
+{
+    Lexing::Token t = Current();
+
+    std::shared_ptr left = ParseAdd();
+    if (!left)
+        return nullptr;
+
+    while (Accept({ Lexing::TokenType::KW_SHL, Lexing::TokenType::KW_SHR }))
+    {
+        Lexing::Token op = Last();
+
+        std::shared_ptr right = ParseAdd();
+        if (!right)
+            return nullptr;
+
+        left = std::make_shared<BinaryOp>(t, left, right, op);
+    }
+
+    return left;
+}
+
 std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseExpression()
 {
+    return ParseOr();
+}
+
+std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseOr()
+{
+    Lexing::Token t = Current();
+    std::shared_ptr left = ParseAnd();
+    if (!left)
+        return nullptr;
+
+    while (Accept(Lexing::TokenType::KW_OR))
+    {
+        Lexing::Token op = Last();
+
+        std::shared_ptr right = ParseAnd();
+        if (!right)
+            return nullptr;
+
+        left = std::make_shared<BinaryOp>(t, left, right, op);
+    }
+
+    return left;
+}
+
+std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseAnd()
+{
+    Lexing::Token t = Current();
+    std::shared_ptr left = ParseNot();
+    if (!left)
+        return nullptr;
+
+    while (Accept(Lexing::TokenType::KW_AND))
+    {
+        Lexing::Token op = Last();
+
+        Lexing::Token t = Current();
+        std::shared_ptr right = ParseNot();
+        if (!right)
+            return nullptr;
+
+        /// @todo: Make this a LogicalOp node
+        left = std::make_shared<BinaryOp>(t, left, right, op);
+    }
+
+    return left;
+}
+
+std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseNot()
+{
+    if (Accept(Lexing::TokenType::KW_NOT))
+    {
+        Lexing::Token op = Last();
+
+        std::shared_ptr expr = ParseNot();
+        if (!expr)
+            return nullptr;
+
+        return std::make_shared<UnaryOp>(op, expr);
+    }
+
     return ParseComparison();
 }
 
