@@ -1,0 +1,11 @@
+// expect: exit 0
+// expect: warning W3001
+// The C gotcha: -1l < 1ul compares as U64, so -1 is huge and the condition is false
+PROGRAM DO
+    DEF I32 Main DO
+        IF -1l < 1ul DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

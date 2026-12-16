@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// U32 + F64 -> F64; every U32 fits exactly in an F64, so no warning
+PROGRAM DO
+    DEF I32 Main DO
+        IF 3u + 0.5 == 3.5 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

@@ -1,0 +1,10 @@
+// expect: exit 1
+// 3000000000 needs I64, so the left side must get I64 too: pick one default for the whole comparison
+PROGRAM DO
+    DEF I32 Main DO
+        IF 1 < 3000000000 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

@@ -1,0 +1,7 @@
+// expect: error E3002
+// BOOL never converts implicitly to a number (RETURN 1.5 is now W3000, see features/return_float_truncates)
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN TRUE
+    END
+END

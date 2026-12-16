@@ -1,0 +1,8 @@
+// expect: exit 7
+// expect: no warnings
+// U32 -> I32 is the same width and doesn't make a signed value unsigned: no warning
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 7u
+    END
+END

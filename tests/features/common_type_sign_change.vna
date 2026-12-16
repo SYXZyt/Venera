@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: warning W3001
+// I64 + U64 -> U64 (same width, unsigned wins), so -1 becomes 18446744073709551615
+PROGRAM DO
+    DEF I32 Main DO
+        IF -1l + 0ul > 0ul DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

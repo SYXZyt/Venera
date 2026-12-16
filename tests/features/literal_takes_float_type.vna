@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// The literal 1 becomes the F64 constant 1.0; no warning for an unsuffixed literal
+PROGRAM DO
+    DEF I32 Main DO
+        IF 1.5 + 1 == 2.5 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

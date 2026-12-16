@@ -1,0 +1,10 @@
+// expect: error E3009
+// BOOL doesn't give its type to a literal, and BOOL and F64 can't be compared
+PROGRAM DO
+    DEF I32 Main DO
+        IF TRUE == 1.0 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

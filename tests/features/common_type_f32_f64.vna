@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// F32 + F64 -> F64. 16777217 isn't representable in F32, so this is only true if the sum is F64
+PROGRAM DO
+    DEF I32 Main DO
+        IF 0.0f + 16777217.0 == 16777217.0 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

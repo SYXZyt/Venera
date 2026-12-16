@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// 1u is already a U32, so '-' is an ordinary negation that wraps; only an unsuffixed -1 is an error here
+PROGRAM DO
+    DEF U32 Max DO
+        RETURN -1u
+    END
+    DEF I32 Main DO
+        RETURN 1
+    END
+END

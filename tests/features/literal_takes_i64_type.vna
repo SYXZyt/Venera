@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// 1500000000 fits I32 but takes I64 from 2l, so the product doesn't overflow
+PROGRAM DO
+    DEF I32 Main DO
+        IF 2l * 1500000000 == 3000000000l DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

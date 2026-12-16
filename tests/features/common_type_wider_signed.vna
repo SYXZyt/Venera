@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// U32 + I64 -> I64: the wider type is signed and holds every U32, so -1 stays negative
+PROGRAM DO
+    DEF I32 Main DO
+        IF 1u + -2l < 0l DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

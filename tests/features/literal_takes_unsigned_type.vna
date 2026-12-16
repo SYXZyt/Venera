@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// The unsuffixed literal takes the other operand's type (U32), so 4000000000 fits and the compare is unsigned
+PROGRAM DO
+    DEF I32 Main DO
+        IF 1u < 4000000000 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

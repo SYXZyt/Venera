@@ -1,0 +1,7 @@
+// expect: exit 5
+// expect: warning W3000
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 5l
+    END
+END

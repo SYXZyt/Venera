@@ -46,3 +46,21 @@ TEST(LanguageType, CommonNumericTypeOfSameType)
     EXPECT_EQ(LanguageType::CommonNumericType(LanguageType::Float64, LanguageType::Float64), LanguageType::Float64);
     EXPECT_EQ(LanguageType::CommonNumericType(LanguageType::Boolean, LanguageType::Boolean), LanguageType::Runtime);
 }
+
+// Chapter 1, spec 4.4. If CommonType moves into the analyser (so it can warn), move these with it.
+TEST(LanguageType, CommonNumericTypeOfMixedTypes)
+{
+    // Different widths: the wider type wins
+    EXPECT_EQ(LanguageType::CommonNumericType(LanguageType::Int64, LanguageType::UInt32), LanguageType::Int64);
+    EXPECT_EQ(LanguageType::CommonNumericType(LanguageType::UInt32, LanguageType::Int64), LanguageType::Int64);
+    EXPECT_EQ(LanguageType::CommonNumericType(LanguageType::Int32, LanguageType::UInt64), LanguageType::UInt64);
+
+    // Same width, different signedness: unsigned wins
+    EXPECT_EQ(LanguageType::CommonNumericType(LanguageType::Int32, LanguageType::UInt32), LanguageType::UInt32);
+    EXPECT_EQ(LanguageType::CommonNumericType(LanguageType::UInt64, LanguageType::Int64), LanguageType::UInt64);
+
+    // Any float wins over any integer; the wider float wins
+    EXPECT_EQ(LanguageType::CommonNumericType(LanguageType::UInt64, LanguageType::Float32), LanguageType::Float32);
+    EXPECT_EQ(LanguageType::CommonNumericType(LanguageType::Int32, LanguageType::Float64), LanguageType::Float64);
+    EXPECT_EQ(LanguageType::CommonNumericType(LanguageType::Float32, LanguageType::Float64), LanguageType::Float64);
+}

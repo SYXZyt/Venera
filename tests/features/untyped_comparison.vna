@@ -1,0 +1,10 @@
+// expect: exit 1
+// Both sides untyped: both are finalized to the default type before codegen
+PROGRAM DO
+    DEF I32 Main DO
+        IF 1 + 2 == 3 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

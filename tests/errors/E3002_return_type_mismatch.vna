@@ -1,6 +1,0 @@
-// expect: error E3002
-PROGRAM DO
-    DEF I32 Main DO
-        RETURN 1.5
-    END
-END

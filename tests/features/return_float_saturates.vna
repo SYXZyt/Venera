@@ -1,0 +1,8 @@
+// expect: exit 2147483647
+// expect: warning W3000
+// Float -> int saturates at the target's limits (spec 4.3.1), so use fptosi.sat
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 3000000000.0
+    END
+END

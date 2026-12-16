@@ -1,0 +1,10 @@
+// expect: exit 1
+// 2147483648 alone doesn't fit I32, but -2147483648 does: the '-' is part of the fit check
+PROGRAM DO
+    DEF I32 Main DO
+        IF -2147483648 < 0 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

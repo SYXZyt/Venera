@@ -1,0 +1,10 @@
+// expect: error E3004
+// The literal takes the other operand's type (U32), and 5000000000 doesn't fit
+PROGRAM DO
+    DEF I32 Main DO
+        IF 1u == 5000000000 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

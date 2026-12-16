@@ -1,0 +1,10 @@
+// expect: error E3004
+// An unsuffixed -1 must fit the context type U32, and it doesn't (RETURN -1u would be fine)
+PROGRAM DO
+    DEF U32 Max DO
+        RETURN -1
+    END
+    DEF I32 Main DO
+        RETURN 0
+    END
+END

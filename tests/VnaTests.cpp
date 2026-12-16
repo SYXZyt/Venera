@@ -5,6 +5,7 @@
 //     // expect: stdout "Hi!\n"       compiles, and the program prints exactly this (\n \t \\ \" escapes)
 //     // expect: error E3010          compilation fails and reports E3010
 //     // expect: warning W3000        compiles, and reports W3000
+//     // expect: no warnings          compiles without any warning
 //     // expect: trap T0001           compiles, and the program aborts with T0001 on stderr
 //
 // A test can have several expect lines (for example exit and stdout, or two errors).
@@ -45,6 +46,7 @@ namespace
         std::vector<std::string> errors;
         std::vector<std::string> warnings;
         std::vector<std::string> traps;
+        bool noWarnings = false;
     };
 
     struct ProcessResult
@@ -131,6 +133,8 @@ namespace
                 e.warnings.push_back(value);
             else if (kind == "trap")
                 e.traps.push_back(value);
+            else if (kind == "no" && value == "warnings")
+                e.noWarnings = true;
             else
                 ADD_FAILURE() << "Unknown expectation '" << kind << "' in " << path.string();
         }
@@ -254,6 +258,9 @@ TEST_P(VnaTest, Compile)
 
     for (const std::string& code : expect.warnings)
         EXPECT_TRUE(ContainsCode(compileOutput, code)) << "expected warning " << code << " was not reported";
+
+    if (expect.noWarnings)
+        EXPECT_EQ(compileOutput.find("Warning"), std::string::npos) << "expected no warnings";
 
     bool shouldRun = expect.exitCode || expect.stdOut || !expect.traps.empty();
     if (!shouldRun || !expect.errors.empty())

@@ -1,0 +1,8 @@
+// expect: exit 1
+// expect: warning W3000
+// Float -> int truncates toward zero (this used to be E3002)
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 1.9
+    END
+END
