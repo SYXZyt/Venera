@@ -36,7 +36,7 @@ namespace Venera
 
         std::string ToString() const;
 
-        static bool CanCoerce(const LanguageType& a, const LanguageType& b);
+        static bool CastAllowed(const LanguageType& from, const LanguageType& to);
 
         bool IsUnsigned() const;
         bool IsNumeric() const;

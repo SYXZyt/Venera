@@ -3,7 +3,7 @@
 // The spec's way to get a bit pattern: same width, the bits are unchanged
 PROGRAM DO
     DEF I32 Main DO
-        IF CAST I32 AS $FFFFFFFFu == -1 DO
+        IF CAST $FFFFFFFFu AS I32 == -1 DO
             RETURN 1
         END
         RETURN 0

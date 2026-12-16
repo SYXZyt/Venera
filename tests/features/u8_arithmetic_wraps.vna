@@ -2,7 +2,7 @@
 // No promotion to I32 (spec 4.4): U8 + U8 is a U8 addition and wraps at 256
 PROGRAM DO
     DEF I32 Main DO
-        IF CAST U8 AS 200 + CAST U8 AS 100 == 44 DO
+        IF CAST 200 AS U8 + CAST 100 AS U8 == 44 DO
             RETURN 1
         END
         RETURN 0

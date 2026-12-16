@@ -4,6 +4,7 @@
 #include "LanguageType.h"
 #include "LanguageType.h"
 #include "LanguageType.h"
+#include "LanguageType.h"
 #include <sstream>
 #include <venera/Helpers.h>
 
@@ -157,8 +158,21 @@ uint64 Venera::LanguageType::MaxValue() const
     return (1ull << (bits - 1)) - 1;
 }
 
-bool Venera::LanguageType::CanCoerce(const LanguageType& a, const LanguageType& b) {
-    return a.IsNumeric() && b.IsNumeric();
+bool Venera::LanguageType::CastAllowed(const LanguageType& from, const LanguageType& to)
+{
+    if (from == to)
+        return true;
+
+    if (from.IsNumeric() && to.IsNumeric())
+        return true;
+
+    if (from.IsInteger() && to.IsBoolean())
+        return true;
+
+    if (from.IsBoolean() && to.IsInteger())
+        return true;
+
+    return false;
 }
 
 bool Venera::LanguageType::FitsUnsignedValue(uint64 value) const

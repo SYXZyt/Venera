@@ -1,4 +1,5 @@
 #include "Analyser.h"
+#include "Analyser.h"
 #include <venera/Error.h>
 #include <venera/FileTracker.h>
 #include <format>
@@ -83,6 +84,34 @@ bool Venera::Analysis::Analyser::FitsI32(const Parsing::Expression& e, bool nega
         return FitsI32(*bin->Left()) && FitsI32(*bin->Right());
 
     return true;
+}
+
+Venera::LanguageType Venera::Analysis::Analyser::CheckCast(Parsing::Cast& cast)
+{
+    const LanguageType target = cast.GetType();
+
+    // Implicit casts come from Coerce and were already check upon creation
+    if (!cast.IsExplicit())
+        return target;
+
+    LanguageType t = CheckExpression(cast.InnerSlot(), &target);
+    if (t == LanguageType::Runtime)
+        return LanguageType::Runtime;
+
+    if (t.kind == LanguageTypeKind::UNTYPED_INT)
+    {
+        Finalise(cast.InnerSlot(), DefaultIntegerType(*cast.Inner()));
+        t = cast.Inner()->GetType();
+    }
+
+    if (!LanguageType::CastAllowed(t, target))
+    {
+        Error::Report(std::format("Cannot cast {} to {}", t.ToString(), target.ToString()), cast.Token(), ErrorCode::E3013_CANNOT_CAST);
+        FileTracker::AddError(cast.Token().file);
+        return LanguageType::Runtime;
+    }
+
+    return target;
 }
 
 Venera::LanguageType Venera::Analysis::Analyser::CheckBinary(Parsing::BinaryOp& binary)
@@ -208,6 +237,10 @@ Venera::LanguageType Venera::Analysis::Analyser::CheckExpression(std::shared_ptr
     else if (Parsing::BinaryOp* binop = As<Parsing::BinaryOp>(slot))
     {
         type = CheckBinary(*binop);
+    }
+    else if (Parsing::Cast* cast = As<Parsing::Cast>(slot))
+    {
+        type = CheckCast(*cast);
     }
     else
     {

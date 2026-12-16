@@ -2,7 +2,7 @@
 // Only integers convert to BOOL (spec 4.3)
 PROGRAM DO
     DEF I32 Main DO
-        IF CAST BOOL AS 1.5 DO
+        IF CAST 1.5 AS BOOL DO
             RETURN 1
         END
         RETURN 0

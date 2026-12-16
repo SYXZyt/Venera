@@ -49,6 +49,7 @@ namespace Venera
         E3010_IF_CONDITION_NOT_BOOL,
         E3011_DEAD_CODE,
         E3012_OPERATOR_TYPE_MISMATCH,
+        E3013_CANNOT_CAST,
 
         E4000_NO_CLANG,
         E4001_CLANG_FAILED,

@@ -2,6 +2,6 @@
 // An untyped literal takes the CAST's target as its context, so 300 must fit U8 (300u wouldn't be checked)
 PROGRAM DO
     DEF I32 Main DO
-        RETURN CAST U8 AS 300
+        RETURN CAST 300 AS U8
     END
 END

@@ -2,7 +2,7 @@
 // Out-of-range floats saturate at the target's limits (spec 4.3.1): fptoui.sat / fptosi.sat
 PROGRAM DO
     DEF I32 Main DO
-        IF CAST U8 AS 300.0 == 255 AND CAST U8 AS -5.0 == 0 AND CAST I8 AS -1000.0 == -128 DO
+        IF CAST 300.0 AS U8 == 255 AND CAST -5.0 AS U8 == 0 AND CAST -1000.0 AS I8 == -128 DO
             RETURN 1
         END
         RETURN 0

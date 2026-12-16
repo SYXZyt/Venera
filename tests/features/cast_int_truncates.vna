@@ -3,6 +3,6 @@
 // A suffixed value is converted, not fit-checked: 300 keeps its low 8 bits
 PROGRAM DO
     DEF I32 Main DO
-        RETURN CAST U8 AS 300u
+        RETURN CAST 300u AS U8
     END
 END

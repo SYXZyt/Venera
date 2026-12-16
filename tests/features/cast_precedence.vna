@@ -1,7 +1,7 @@
 // expect: exit 4
-// CAST binds like a unary operator: (CAST I32 AS 2.5) * 2, not CAST I32 AS (2.5 * 2)
+// CAST binds like a unary operator: (CAST 2.5 AS I32) * 2, not CAST (2.5 * 2) AS I32
 PROGRAM DO
     DEF I32 Main DO
-        RETURN CAST I32 AS 2.5 * 2
+        RETURN CAST 2.5 AS I32 * 2
     END
 END

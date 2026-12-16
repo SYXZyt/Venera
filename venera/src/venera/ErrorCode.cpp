@@ -29,6 +29,7 @@ const char* Venera::ToString(ErrorCode code)
         case ErrorCode::E2010_EXPECTED_CLOSED_PARENTHESIS: return "E2010";
         case ErrorCode::E2011_ELSE_OUTSIDE_OF_IF: return "E2011";
         case ErrorCode::E2012_CHAINED_COMPARISON: return "E2012";
+        case ErrorCode::E2013_EXPECTED_AS: return "E2013";
         case ErrorCode::E3000_MAIN_NOT_I32: return "E3000";
         case ErrorCode::E3001_FUNCTION_NO_RETURN: return "E3001";
         case ErrorCode::E3002_RETURN_TYPE_MISMATCH: return "E3002";
@@ -42,6 +43,7 @@ const char* Venera::ToString(ErrorCode code)
         case ErrorCode::E3010_IF_CONDITION_NOT_BOOL: return "E3010";
         case ErrorCode::E3011_DEAD_CODE: return "E3011";
         case ErrorCode::E3012_OPERATOR_TYPE_MISMATCH: return "E3012";
+        case ErrorCode::E3013_CANNOT_CAST: return "E3013";
         case ErrorCode::E4000_NO_CLANG: return "E4000";
         case ErrorCode::E4001_CLANG_FAILED: return "E4001";
         case ErrorCode::W3000_IMPLICIT_NARROWING: return "W3000";
