@@ -1,9 +1,12 @@
 // expect: exit 1
-// 4000000000u has the top bit set; a signed compare would see it as negative
 PROGRAM DO
     DEF I32 Main DO
-        IF 4000000000u > 1u DO
-            RETURN 1
+        IF TRUE == TRUE DO
+            IF TRUE != FALSE DO
+                IF (1 < 2) == TRUE DO
+                    RETURN 1
+                END
+            END
         END
         RETURN 0
     END

@@ -28,7 +28,8 @@ void Venera::Analysis::Analyser::AnalyseBinary(std::shared_ptr<Parsing::BinaryOp
         binaryop->SetType(LanguageType::Boolean);
 
         if (
-            !(lhs.IsNumeric() && rhs.IsNumeric()) ||
+            !(lhs.IsNumeric() && rhs.IsNumeric()) &&
+            !(lhs == LanguageType::Boolean && rhs == LanguageType::Boolean) &&
             lhs != rhs
             )
         {
