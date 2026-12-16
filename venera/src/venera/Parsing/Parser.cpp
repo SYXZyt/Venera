@@ -480,6 +480,10 @@ std::shared_ptr<Venera::Parsing::Statement> Venera::Parsing::Parser::ParseStatem
         Sync();
         return nullptr;
     }
+    else if (!CheckEof())
+    {
+        return nullptr;
+    }
     else
     {
         Error::Report("Expected statement", Current(), ErrorCode::E2004_EXPECTED_STATEMENT);
