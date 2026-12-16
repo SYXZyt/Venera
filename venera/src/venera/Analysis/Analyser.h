@@ -20,6 +20,7 @@ namespace Venera::Analysis
         LanguageType DefaultIntegerType(const Parsing::Expression& e) const;
         bool FitsI32(const Parsing::Expression& e, bool negative = false) const;
 
+        LanguageType CheckShift(Parsing::BinaryOp& shift);
         LanguageType CheckCast(Parsing::Cast& cast);
         LanguageType CheckLogical(Parsing::LogicalOp& logical);
         LanguageType CheckBinary(Parsing::BinaryOp& binary);

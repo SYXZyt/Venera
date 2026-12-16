@@ -1,5 +1,7 @@
 #include "IRGenerator.h"
 #include "IRGenerator.h"
+#include "IRGenerator.h"
+#include "IRGenerator.h"
 #include <venera/Error.h>
 #include <venera/FileTracker.h>
 #include <llvm/IR/Verifier.h>
@@ -235,6 +237,10 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateBinaryOperation(const 
                 ? mBuilder->CreateICmpSGE(lhs, rhs, "gre")
                 : mBuilder->CreateICmpUGE(lhs, rhs, "gre");
 
+        case Lexing::TokenType::KW_SHL:
+        case Lexing::TokenType::KW_SHR:
+            return GenerateShift(lhs, rhs, binop->Left()->GetType(), binop->Right()->GetType(), binop->Operator().type == Lexing::TokenType::KW_SHL);
+
         default:
             Error::Report("Unknown operator", binop->Token(), ErrorCode::E0003_INTERNAL_COMPILER_ERROR);
             FileTracker::AddError(binop->Token().file);
@@ -310,6 +316,21 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateDivRem(llvm::Value* l,
     llvm::Value* safeR = mBuilder->CreateSelect(mBuilder->CreateAnd(isMin, isNegOne), llvm::ConstantInt::get(ty, 1), r);
 
     return isRem ? mBuilder->CreateSRem(l, safeR) : mBuilder->CreateSDiv(l, safeR);
+}
+
+llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateShift(llvm::Value* l, llvm::Value* r, const LanguageType& lt, const LanguageType& rt, bool left)
+{
+    uint32 width = lt.BitWidth();
+
+    llvm::Value* r64 = rt.IsUnsigned() ? mBuilder->CreateZExt(r, mBuilder->getInt64Ty()) : mBuilder->CreateSExt(r, mBuilder->getInt64Ty());
+
+    /// @todo: Trap for bad shift
+    llvm::Value* amount = mBuilder->CreateZExtOrTrunc(r64, l->getType());
+
+    if (left)
+        return mBuilder->CreateShl(l, amount);
+
+    return lt.IsUnsigned() ? mBuilder->CreateLShr(l, amount) : mBuilder->CreateAShr(l, amount);
 }
 
 void Venera::CodeGeneration::IRGenerator::GenerateStatements(const std::vector<std::shared_ptr<Parsing::Statement>>& stmts)

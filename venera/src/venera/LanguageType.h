@@ -43,6 +43,7 @@ namespace Venera
         bool IsFloating() const;
         bool IsInteger() const;
         bool IsBoolean() const;
+        bool IsUntyped() const;
 
         uint64 MaxValue() const;
 

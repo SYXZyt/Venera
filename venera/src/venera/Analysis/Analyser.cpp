@@ -1,4 +1,5 @@
 #include "Analyser.h"
+#include "Analyser.h"
 #include <venera/Error.h>
 #include <venera/FileTracker.h>
 #include <format>
@@ -92,6 +93,40 @@ bool Venera::Analysis::Analyser::FitsI32(const Parsing::Expression& e, bool nega
     return true;
 }
 
+Venera::LanguageType Venera::Analysis::Analyser::CheckShift(Parsing::BinaryOp& shift)
+{
+    LanguageType lt = CheckExpression(shift.LeftSlot());
+    LanguageType rt = CheckExpression(shift.RightSlot());
+    if (lt == LanguageType::Runtime || rt == LanguageType::Runtime)
+        return LanguageType::Runtime;
+
+    if (lt == LanguageType::Boolean || rt == LanguageType::Boolean)
+    {
+        Error::Report("Cannot bit shift 'BOOL' types", shift.Operator(), ErrorCode::E3008_OPERATOR_ON_BOOL);
+        FileTracker::AddError(shift.Operator().file);
+        return LanguageType::Runtime;
+    }
+
+    if (lt.IsFloating() || rt.IsFloating())
+    {
+        Error::Report("Cannot bit shift floating point types", shift.Operator(), ErrorCode::E3015_INTEGER_OPERATOR_ON_FLOAT);
+        FileTracker::AddError(shift.Operator().file);
+        return LanguageType::Runtime;
+    }
+
+    if (!(lt.IsInteger() || lt.IsUntyped()) || !(rt.IsInteger() || rt.IsUntyped()))
+    {
+        Error::Report(std::format("Cannot bit shift with types '{}' and '{}'", lt.ToString(), rt.ToString()), shift.Operator(), ErrorCode::E3012_OPERATOR_TYPE_MISMATCH);
+        FileTracker::AddError(shift.Operator().file);
+        return LanguageType::Runtime;
+    }
+
+    if (rt.IsUntyped())
+        Finalise(shift.RightSlot(), DefaultIntegerType(*shift.Right()));
+
+    return lt;
+}
+
 Venera::LanguageType Venera::Analysis::Analyser::CheckCast(Parsing::Cast& cast)
 {
     const LanguageType target = cast.GetType();
@@ -146,6 +181,9 @@ Venera::LanguageType Venera::Analysis::Analyser::CheckLogical(Parsing::LogicalOp
 
 Venera::LanguageType Venera::Analysis::Analyser::CheckBinary(Parsing::BinaryOp& binary)
 {
+    if (binary.IsShift())
+        return CheckShift(binary);
+
     LanguageType lt = CheckExpression(binary.LeftSlot());
     LanguageType rt = CheckExpression(binary.RightSlot());
 

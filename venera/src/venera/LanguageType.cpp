@@ -5,6 +5,7 @@
 #include "LanguageType.h"
 #include "LanguageType.h"
 #include "LanguageType.h"
+#include "LanguageType.h"
 #include <sstream>
 #include <venera/Helpers.h>
 
@@ -147,6 +148,10 @@ bool Venera::LanguageType::IsInteger() const
 
 bool Venera::LanguageType::IsBoolean() const {
     return kind == LanguageTypeKind::PRIMITIVE && primitiveType == TokenType::TY_BOOL;
+}
+
+bool Venera::LanguageType::IsUntyped() const {
+    return kind == LanguageTypeKind::UNTYPED_INT;
 }
 
 uint64 Venera::LanguageType::MaxValue() const
