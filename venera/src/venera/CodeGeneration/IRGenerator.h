@@ -26,6 +26,7 @@ namespace Venera::CodeGeneration
         llvm::Value* GenerateBinaryOperation(const std::shared_ptr<Parsing::BinaryOp>& binop);
         llvm::Value* GenerateLogicalOperation(const std::shared_ptr<Parsing::LogicalOp>& logical);
         llvm::Value* GenerateUnaryOperation(const std::shared_ptr<Parsing::UnaryOp>& unaryop);
+        llvm::Value* GenerateDivRem(llvm::Value* l, llvm::Value* r, const LanguageType& type, bool isRem);
 
         void GenerateStatements(const std::vector<std::shared_ptr<Parsing::Statement>>& stmts);
         void GenerateStatement(const std::shared_ptr<Parsing::Statement>& stmt);

@@ -198,6 +198,13 @@ Venera::LanguageType Venera::Analysis::Analyser::CheckBinary(Parsing::BinaryOp& 
         if (common == LanguageType::Runtime)
             return LanguageType::Runtime;
 
+        if (common.IsFloating() && binary.Operator().type == Lexing::TokenType::OP_MOD)
+        {
+            Error::Report(std::format("Operator '%' needs integer operands but got '{}'", common.ToString()), binary.Operator(),  ErrorCode::E3015_INTEGER_OPERATOR_ON_FLOAT);
+            FileTracker::AddError(binary.Operator().file);
+            return LanguageType::Runtime;
+        }
+
         Coerce(binary.LeftSlot(), common);
         Coerce(binary.RightSlot(), common);
         return common;

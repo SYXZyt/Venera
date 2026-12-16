@@ -17,7 +17,8 @@ bool Venera::Parsing::BinaryOp::IsArithmetic() const
         Lexing::TokenType::OP_ADD,
         Lexing::TokenType::OP_SUB,
         Lexing::TokenType::OP_MUL,
-        Lexing::TokenType::OP_DIV);
+        Lexing::TokenType::OP_DIV,
+        Lexing::TokenType::OP_MOD);
 }
 
 void Venera::Parsing::BinaryOp::Dump(int indent)

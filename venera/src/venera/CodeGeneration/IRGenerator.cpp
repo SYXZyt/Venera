@@ -1,4 +1,5 @@
 #include "IRGenerator.h"
+#include "IRGenerator.h"
 #include <venera/Error.h>
 #include <venera/FileTracker.h>
 #include <llvm/IR/Verifier.h>
@@ -185,10 +186,10 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateBinaryOperation(const 
             return mBuilder->CreateMul(lhs, rhs, "mul");
 
         case Lexing::TokenType::OP_DIV:
-            if (isFloating)
-                return mBuilder->CreateFDiv(lhs, rhs, "fdiv");
+            return GenerateDivRem(lhs, rhs, operandType, false);
 
-            return isSigned ? mBuilder->CreateSDiv(lhs, rhs, "div") : mBuilder->CreateUDiv(lhs, rhs, "div");
+        case Lexing::TokenType::OP_MOD:
+            return GenerateDivRem(lhs, rhs, operandType, true);
 
         case Lexing::TokenType::OP_EQ:
             if (isFloating)
@@ -289,6 +290,26 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateUnaryOperation(const s
         return mBuilder->CreateFNeg(expr, "fneg");
 
     return mBuilder->CreateNeg(expr, "neg");
+}
+
+llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateDivRem(llvm::Value* l, llvm::Value* r, const LanguageType& type, bool isRem)
+{
+    if (type.IsFloating())
+        return isRem ? nullptr /* rejected by analyser */ : mBuilder->CreateFDiv(l, r);
+
+    /// @todo Emit a trap here for div by zero
+
+    if (type.IsUnsigned())
+        return isRem ? mBuilder->CreateURem(l, r) : mBuilder->CreateUDiv(l, r);
+
+    // LLVM's sdiv/srem are undefined behaviour for MIN / -1 (the result overflows, and x86's idiv traps).
+    // Venera defines it instead: MIN / -1 wraps to MIN, and MIN % -1 is 0.
+    llvm::Type* ty = l->getType();
+    llvm::Value* isMin = mBuilder->CreateICmpEQ(l, llvm::ConstantInt::get(ty, llvm::APInt::getSignedMinValue(ty->getIntegerBitWidth())));
+    llvm::Value* isNegOne = mBuilder->CreateICmpEQ(r, llvm::ConstantInt::getSigned(ty, -1));
+    llvm::Value* safeR = mBuilder->CreateSelect(mBuilder->CreateAnd(isMin, isNegOne), llvm::ConstantInt::get(ty, 1), r);
+
+    return isRem ? mBuilder->CreateSRem(l, safeR) : mBuilder->CreateSDiv(l, safeR);
 }
 
 void Venera::CodeGeneration::IRGenerator::GenerateStatements(const std::vector<std::shared_ptr<Parsing::Statement>>& stmts)

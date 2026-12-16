@@ -45,6 +45,7 @@ const char* Venera::ToString(ErrorCode code)
         case ErrorCode::E3012_OPERATOR_TYPE_MISMATCH: return "E3012";
         case ErrorCode::E3013_CANNOT_CAST: return "E3013";
         case ErrorCode::E3014_LOGICAL_NOT_BOOL: return "E3014";
+        case ErrorCode::E3015_INTEGER_OPERATOR_ON_FLOAT: return "E3015";
         case ErrorCode::E4000_NO_CLANG: return "E4000";
         case ErrorCode::E4001_CLANG_FAILED: return "E4001";
         case ErrorCode::W3000_IMPLICIT_NARROWING: return "W3000";
