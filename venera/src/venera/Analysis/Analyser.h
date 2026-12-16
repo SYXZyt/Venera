@@ -9,6 +9,8 @@ namespace Venera::Analysis
         std::shared_ptr<Parsing::Program> mAst;
         Parsing::FunctionDefinition* mCurrentFunction;
 
+        void ReportNotBool(const Lexing::Token& op, const Parsing::Expression& operand, const LanguageType& type);
+
         bool Coerce(std::shared_ptr<Parsing::Expression>& slot, const LanguageType& target);
 
         bool IsNarrowing(const LanguageType& from, const LanguageType& to);
@@ -19,6 +21,7 @@ namespace Venera::Analysis
         bool FitsI32(const Parsing::Expression& e, bool negative = false) const;
 
         LanguageType CheckCast(Parsing::Cast& cast);
+        LanguageType CheckLogical(Parsing::LogicalOp& logical);
         LanguageType CheckBinary(Parsing::BinaryOp& binary);
         LanguageType CheckExpression(std::shared_ptr<Parsing::Expression>& slot, const LanguageType* expected = nullptr);
 

@@ -1,4 +1,4 @@
-// expect: error E3014
+// expect: error E3015
 // % only takes integers
 PROGRAM DO
     DEF I32 Main DO

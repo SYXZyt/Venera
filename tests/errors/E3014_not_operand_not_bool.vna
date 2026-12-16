@@ -1,4 +1,4 @@
-// expect: error E3013
+// expect: error E3014
 PROGRAM DO
     DEF I32 Main DO
         IF NOT 5 DO

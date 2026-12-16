@@ -13,3 +13,4 @@
 #include <venera/Parsing/Ast/IfBranch.h>
 #include <venera/Parsing/Ast/If.h>
 #include <venera/Parsing/Ast/Cast.h>
+#include <venera/Parsing/Ast/LogicalOp.h>

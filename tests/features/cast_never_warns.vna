@@ -1,8 +1,12 @@
-// expect: exit 705032704
+// expect: exit 1
 // expect: no warnings
 // I64 -> I32 implicitly would warn W3000; through CAST it doesn't. 5000000000 mod 2^32 = 705032704
+// (Compared in the program rather than returned: LLVM's ExecuteAndWait reports any Windows exit code whose low byte is 0 as 1)
 PROGRAM DO
     DEF I32 Main DO
-        RETURN CAST 5000000000l AS I32
+        IF CAST 5000000000l AS I32 == 705032704 DO
+            RETURN 1
+        END
+        RETURN 0
     END
 END

@@ -1,5 +1,4 @@
 #include "Analyser.h"
-#include "Analyser.h"
 #include <venera/Error.h>
 #include <venera/FileTracker.h>
 #include <format>
@@ -7,6 +6,13 @@
 template<typename T>
 T* As(const std::shared_ptr<Venera::Parsing::Expression>& e) {
     return dynamic_cast<T*>(e.get());
+}
+
+void Venera::Analysis::Analyser::ReportNotBool(const Lexing::Token& op, const Parsing::Expression& operand, const LanguageType& type)
+{
+    std::string name = type.kind == LanguageTypeKind::UNTYPED_INT ? "an integer" : type.ToString();
+    Error::Report(std::format("Operand of '{}' must be a BOOL but got '{}'", op.lexeme, name), operand.Token(), ErrorCode::E3014_LOGICAL_NOT_BOOL);
+    FileTracker::AddError(operand.Token().file);
 }
 
 bool Venera::Analysis::Analyser::Coerce(std::shared_ptr<Parsing::Expression>& slot, const LanguageType& target)
@@ -112,6 +118,30 @@ Venera::LanguageType Venera::Analysis::Analyser::CheckCast(Parsing::Cast& cast)
     }
 
     return target;
+}
+
+Venera::LanguageType Venera::Analysis::Analyser::CheckLogical(Parsing::LogicalOp& logical)
+{
+    LanguageType lt = CheckExpression(logical.LeftSlot());
+    LanguageType rt = CheckExpression(logical.RightSlot());
+
+    if (lt == LanguageType::Runtime || rt == LanguageType::Runtime)
+        return LanguageType::Runtime;
+
+    bool ok = true;
+    if (lt != LanguageType::Boolean)
+    {
+        ReportNotBool(logical.Operator(), *logical.Left(), lt);
+        ok = false;
+    }
+
+    if (rt != LanguageType::Boolean)
+    {
+        ReportNotBool(logical.Operator(), *logical.Right(), rt);
+        ok = false;
+    }
+
+    return ok ? LanguageType::Boolean : LanguageType::Runtime;
 }
 
 Venera::LanguageType Venera::Analysis::Analyser::CheckBinary(Parsing::BinaryOp& binary)
@@ -220,23 +250,40 @@ Venera::LanguageType Venera::Analysis::Analyser::CheckExpression(std::shared_ptr
         if (t == LanguageType::Runtime)
             return LanguageType::Runtime;
 
-        if (t.kind == LanguageTypeKind::UNTYPED_INT)
-            type.kind = LanguageTypeKind::UNTYPED_INT;
-        else if (t.IsNumeric())
-            type = t;
+        if (unary->Token().type == Lexing::TokenType::KW_NOT)
+        {
+            if (t != LanguageType::Boolean)
+            {
+                ReportNotBool(unary->Token(), *unary->GetExpression(), t);
+                return LanguageType::Runtime;
+            }
+
+            type = LanguageType::Boolean;
+        }
         else
         {
-            if (t == LanguageType::Boolean)
+            if (t.kind == LanguageTypeKind::UNTYPED_INT)
+                type.kind = LanguageTypeKind::UNTYPED_INT;
+            else if (t.IsNumeric())
+                type = t;
+            else
             {
-                Error::Report(std::format("Cannot perform operator '{}' on BOOL", unary->Token()), slot->Token(), ErrorCode::E3007_INVALID_UNARY);
-                FileTracker::AddError(unary->Token().file);
-                return LanguageType::Runtime;
+                if (t == LanguageType::Boolean)
+                {
+                    Error::Report(std::format("Cannot perform operator '{}' on BOOL", unary->Token()), slot->Token(), ErrorCode::E3007_INVALID_UNARY);
+                    FileTracker::AddError(unary->Token().file);
+                    return LanguageType::Runtime;
+                }
             }
         }
     }
     else if (Parsing::BinaryOp* binop = As<Parsing::BinaryOp>(slot))
     {
         type = CheckBinary(*binop);
+    }
+    else if (Parsing::LogicalOp* logical = As<Parsing::LogicalOp>(slot))
+    {
+        type = CheckLogical(*logical);
     }
     else if (Parsing::Cast* cast = As<Parsing::Cast>(slot))
     {
@@ -282,7 +329,7 @@ void Venera::Analysis::Analyser::Finalise(std::shared_ptr<Parsing::Expression>& 
                 FileTracker::AddError(lit->Token().file);
                 return;
             }
-            
+
             lit->SetType(target);
         }
         else

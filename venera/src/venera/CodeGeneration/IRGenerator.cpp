@@ -132,6 +132,15 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateExpression(const std::
 
         return GenerateConversion(value, cast->Inner()->GetType(), cast->GetType());
     }
+    else if (std::shared_ptr logical = std::dynamic_pointer_cast<Parsing::LogicalOp>(expr))
+    {
+        llvm::Value* l = GenerateExpression(logical->Left());
+        llvm::Value* r = GenerateExpression(logical->Right());
+        if (!l || !r)
+            return nullptr;
+
+        return logical->Operator().type == Lexing::TokenType::KW_AND ? mBuilder->CreateAnd(l, r, "and") : mBuilder->CreateOr(l, r, "or");
+    }
     else
     {
         Error::Report("No generator for expression", expr->Token(), ErrorCode::E0003_INTERNAL_COMPILER_ERROR);
@@ -244,12 +253,8 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateUnaryOperation(const s
     if (!expr)
         return nullptr;
 
-    if (!unaryop->GetType().IsNumeric())
-    {
-        Error::Report("Cannot generate expression", unaryop->Token(), ErrorCode::E0003_INTERNAL_COMPILER_ERROR);
-        FileTracker::AddError(unaryop->Token().file);
-        return nullptr;
-    }
+    if (unaryop->Token().type == Lexing::TokenType::KW_NOT)
+        return mBuilder->CreateNot(expr, "not");
 
     if (unaryop->GetType().IsFloating())
         return mBuilder->CreateFNeg(expr, "fneg");

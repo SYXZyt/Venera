@@ -1,4 +1,4 @@
-// expect: error E3013
+// expect: error E3014
 PROGRAM DO
     DEF I32 Main DO
         IF 1.0 OR TRUE DO

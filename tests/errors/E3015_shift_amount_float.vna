@@ -1,4 +1,4 @@
-// expect: error E3014
+// expect: error E3015
 PROGRAM DO
     DEF I32 Main DO
         RETURN 1 SHL 2.0

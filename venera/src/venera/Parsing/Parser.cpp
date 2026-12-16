@@ -468,7 +468,7 @@ std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseOr()
         if (!right)
             return nullptr;
 
-        left = std::make_shared<BinaryOp>(t, left, right, op);
+        left = std::make_shared<LogicalOp>(t, left, right, op);
     }
 
     return left;
@@ -485,13 +485,11 @@ std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParseAnd()
     {
         Lexing::Token op = Last();
 
-        Lexing::Token t = Current();
         std::shared_ptr right = ParseNot();
         if (!right)
             return nullptr;
 
-        /// @todo: Make this a LogicalOp node
-        left = std::make_shared<BinaryOp>(t, left, right, op);
+        left = std::make_shared<LogicalOp>(t, left, right, op);
     }
 
     return left;
