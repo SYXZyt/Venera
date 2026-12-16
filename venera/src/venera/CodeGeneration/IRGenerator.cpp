@@ -1,5 +1,4 @@
 #include "IRGenerator.h"
-#include "IRGenerator.h"
 #include <venera/Error.h>
 #include <venera/FileTracker.h>
 #include <llvm/IR/Verifier.h>
@@ -115,6 +114,10 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateExpression(const std::
     {
         return GenerateBinaryOperation(binop);
     }
+    else if (std::shared_ptr logical = std::dynamic_pointer_cast<Parsing::LogicalOp>(expr))
+    {
+        return GenerateLogicalOperation(logical);
+    }
     else if (std::shared_ptr unary = std::dynamic_pointer_cast<Parsing::UnaryOp>(expr))
     {
         return GenerateUnaryOperation(unary);
@@ -131,15 +134,6 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateExpression(const std::
             return nullptr;
 
         return GenerateConversion(value, cast->Inner()->GetType(), cast->GetType());
-    }
-    else if (std::shared_ptr logical = std::dynamic_pointer_cast<Parsing::LogicalOp>(expr))
-    {
-        llvm::Value* l = GenerateExpression(logical->Left());
-        llvm::Value* r = GenerateExpression(logical->Right());
-        if (!l || !r)
-            return nullptr;
-
-        return logical->Operator().type == Lexing::TokenType::KW_AND ? mBuilder->CreateAnd(l, r, "and") : mBuilder->CreateOr(l, r, "or");
     }
     else
     {
@@ -245,6 +239,41 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateBinaryOperation(const 
             FileTracker::AddError(binop->Token().file);
             return nullptr;
     }
+}
+
+llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateLogicalOperation(const std::shared_ptr<Parsing::LogicalOp>& logical)
+{
+    bool isAnd = logical->Operator().type == Lexing::TokenType::KW_AND;
+
+    llvm::Value* lhs = GenerateExpression(logical->Left());
+    if (!lhs)
+        return nullptr;
+
+    llvm::BasicBlock* lhsEnd = mBuilder->GetInsertBlock();
+
+    llvm::BasicBlock* rhsBB = llvm::BasicBlock::Create(*mContext, isAnd ? "and.rhs" : "or.rhs", mCurrentFunction);
+    llvm::BasicBlock* endBB = llvm::BasicBlock::Create(*mContext, isAnd ? "and.end" : "or.end");
+
+    if (isAnd)
+        mBuilder->CreateCondBr(lhs, rhsBB, endBB);
+    else
+        mBuilder->CreateCondBr(lhs, endBB, rhsBB);
+
+    mBuilder->SetInsertPoint(rhsBB);
+    llvm::Value* rhs = GenerateExpression(logical->Right());
+
+    endBB->insertInto(mCurrentFunction);
+    if (!rhs)
+        return nullptr;
+
+    llvm::BasicBlock* rhsEnd = mBuilder->GetInsertBlock();
+    mBuilder->CreateBr(endBB);
+
+    mBuilder->SetInsertPoint(endBB);
+    llvm::PHINode* phi = mBuilder->CreatePHI(mBuilder->getInt1Ty(), 2, isAnd ? "and" : "or");
+    phi->addIncoming(mBuilder->getInt1(!isAnd), lhsEnd);
+    phi->addIncoming(rhs, rhsEnd);
+    return phi;
 }
 
 llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateUnaryOperation(const std::shared_ptr<Parsing::UnaryOp>& unaryop)
