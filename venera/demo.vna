@@ -1,8 +1,8 @@
-// expect: error E3006
-// 2.5f is F32 and 3.0 is F64, so comparing them is a type mismatch (until Chapter 1 adds conversions)
+// expect: exit 1
+// 4000000000u has the top bit set; a signed compare would see it as negative
 PROGRAM DO
     DEF I32 Main DO
-        IF 2.5f + 0.5f == 3.0 DO
+        IF 4000000000u > 1u DO
             RETURN 1
         END
         RETURN 0
