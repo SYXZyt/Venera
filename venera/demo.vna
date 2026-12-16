@@ -1,11 +1,5 @@
-// expect: exit 1
-// expect: warning W3000
-// U64 + F64 -> F64; an F64 can't hold every U64 exactly, so the conversion warns
 PROGRAM DO
     DEF I32 Main DO
-        IF 1ul + 0.5 == 1.5 DO
-            RETURN 1
-        END
-        RETURN 0
+        RETURN $14lu
     END
 END

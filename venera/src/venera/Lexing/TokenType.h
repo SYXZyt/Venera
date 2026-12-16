@@ -48,6 +48,7 @@ namespace Venera::Lexing
         TY_BOOL,
 
         LIT_BASE10,
+        LIT_BASE16,
         LIT_FLOATING,
         LIT_TRUE,
         LIT_FALSE,

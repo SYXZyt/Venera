@@ -21,10 +21,19 @@ namespace Venera
     extern std::string SubstringFromEnd(const std::string& string, size_t offset);
 
     template <typename T>
-    inline bool TryParse(std::string_view string, T& result)
+    inline bool TryParse(std::string_view string, T& result, size_t base = 10)
     {
-        auto [ptr, error] = std::from_chars(string.data(), string.data() + string.size(), result);
-        return error == std::errc() && ptr == string.data() + string.size();
+        auto* begin = string.data();
+        auto* end = begin + string.size();
+
+        std::from_chars_result parse;
+
+        if constexpr (std::is_integral_v<T>)
+            parse = std::from_chars(begin, end, result, base);
+        else
+            parse = std::from_chars(begin, end, result);
+
+        return parse.ec == std::errc() && parse.ptr == end;
     }
 
     template <typename T>

@@ -163,13 +163,13 @@ std::tuple<std::string, bool, bool> Venera::Parsing::Parser::SplitIntegerSuffix(
     return { lexeme, false, false };
 }
 
-std::shared_ptr<Venera::Parsing::Integer> Venera::Parsing::Parser::ParseBase10()
+std::shared_ptr<Venera::Parsing::Integer> Venera::Parsing::Parser::ParseBaseX(size_t base)
 {
     Lexing::Token token = Last();
     auto [digits, isUnsigned, isLong] = SplitIntegerSuffix(token.lexeme);
 
     uint64 raw;
-    if (!TryParse(digits, raw))
+    if (!TryParse(digits, raw, base))
     {
         Error::Report(std::format("Integer literal '{}' is out of range", token.lexeme), token, ErrorCode::E2006_LITERAL_OUT_OF_RANGE);
         FileTracker::AddError(token.file);
@@ -219,7 +219,9 @@ std::shared_ptr<Venera::Parsing::Floating> Venera::Parsing::Parser::ParseFloatin
 std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParsePrimary()
 {
     if (Accept(Lexing::TokenType::LIT_BASE10))
-        return ParseBase10();
+        return ParseBaseX(10);
+    else if (Accept(Lexing::TokenType::LIT_BASE16))
+        return ParseBaseX(16);
     else if (Accept(Lexing::TokenType::LIT_FLOATING))
         return ParseFloating();
     else if (Accept({ Lexing::TokenType::LIT_TRUE, Lexing::TokenType::LIT_FALSE }))

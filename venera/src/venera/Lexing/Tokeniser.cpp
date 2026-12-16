@@ -12,6 +12,10 @@ static constexpr bool IsDigit(char c) {
     return c >= '0' && c <= '9';
 }
 
+static constexpr bool IsHex(char c) {
+    return IsDigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+}
+
 static constexpr bool IsIdentifier(char c) {
     return ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || IsDigit(c) || c == '_');
 }
@@ -191,6 +195,20 @@ void Venera::Lexing::Tokeniser::Tokenise()
         if (IsDigit(Current()))
         {
             mTokens.push_back(std::move(BuildNumeric(IsDigit, TokenType::LIT_BASE10)));
+        }
+        else if (Current() == '$')
+        {
+            if (!IsHex(Peek()))
+            {
+                Error::Report("Expected hex literal after '$'", BuildSingleCharToken(TokenType::NONE), ErrorCode::E1001_EXPECTED_NUMERIC_AFTER_HEX);
+                FileTracker::AddError(mFile);
+                Advance();
+                continue;
+            }
+
+            // Skip the $
+            Advance();
+            mTokens.push_back(std::move(BuildNumeric(IsHex, TokenType::LIT_BASE16)));
         }
         else if (IsIdentifier(Current()))
         {
