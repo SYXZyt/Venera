@@ -1,4 +1,5 @@
 #include "IRGenerator.h"
+#include "IRGenerator.h"
 #include <venera/Error.h>
 #include <venera/FileTracker.h>
 #include <llvm/IR/Verifier.h>
@@ -42,9 +43,55 @@ llvm::Type* Venera::CodeGeneration::IRGenerator::MapType(const LanguageType& typ
     return nullptr;
 }
 
+llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateConversion(llvm::Value* v, const LanguageType& from, const LanguageType& to)
+{
+    llvm::Type* dst = MapType(to);
+    if (from == to)
+        return v;
+
+    if (from.IsInteger() && to.IsInteger())
+    {
+        uint32 fw = from.BitWidth();
+        uint32 tw = to.BitWidth();
+
+        if (tw < fw)
+            return mBuilder->CreateTrunc(v, dst);
+        
+        if (fw < tw)
+            return from.IsUnsigned() ? mBuilder->CreateZExt(v, dst) : mBuilder->CreateSExt(v, dst);
+
+        return v;
+    }
+
+    if (from.IsInteger() && to.IsFloating())
+        return from.IsUnsigned() ? mBuilder->CreateUIToFP(v, dst) : mBuilder->CreateSIToFP(v, dst);
+
+    if (from.IsFloating() && to.IsFloating())
+        return to.BitWidth() > from.BitWidth() ? mBuilder->CreateFPExt(v, dst) : mBuilder->CreateFPTrunc(v, dst);
+
+    if (from.IsFloating() && to.IsInteger())
+    {
+        llvm::Intrinsic::ID id = to.IsUnsigned() ? llvm::Intrinsic::fptoui_sat : llvm::Intrinsic::fptosi_sat;
+        return mBuilder->CreateIntrinsic(id, { dst, v->getType() }, { v });
+    }
+
+    if (from.IsBoolean() && to.IsInteger())
+        return mBuilder->CreateZExt(v, dst);
+
+    if (from.IsInteger() && to.IsBoolean())
+        return mBuilder->CreateICmpNE(v, llvm::ConstantInt::get(v->getType(), 0));
+
+    Error::Report(std::format("Unknown conversion between types '{}' and '{}'", from.ToString(), to.ToString()), std::nullopt, ErrorCode::E0003_INTERNAL_COMPILER_ERROR);
+    FileTracker::AddError(mAst->Token().file);
+    return nullptr;
+}
+
 llvm::Constant* Venera::CodeGeneration::IRGenerator::GenerateInteger(const std::shared_ptr<Parsing::Integer>& integer)
 {
     llvm::Type* type = MapType(integer->GetType());
+    if (integer->GetType().IsFloating()) // Occurs if the integer has been coerced
+        return llvm::ConstantFP::get(type, (double)integer->Value());
+
     return llvm::ConstantInt::get(type, integer->Value(), false);
 }
 
@@ -76,6 +123,14 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateExpression(const std::
     {
         llvm::Type* type = MapType(expr->GetType());
         return llvm::ConstantInt::get(type, boolean->Value() ? 1 : 0);
+    }
+    else if (std::shared_ptr cast = std::dynamic_pointer_cast<Parsing::Cast>(expr))
+    {
+        llvm::Value* value = GenerateExpression(cast->Inner());
+        if (!value)
+            return nullptr;
+
+        return GenerateConversion(value, cast->Inner()->GetType(), cast->GetType());
     }
     else
     {
@@ -341,6 +396,7 @@ llvm::Function* Venera::CodeGeneration::IRGenerator::GenerateFunction(const std:
     {
         fn->eraseFromParent();
         Error::Report(std::format("Invalid IR generator for '{}'", func->Name().lexeme), func->Name(), ErrorCode::E0003_INTERNAL_COMPILER_ERROR);
+        FileTracker::AddError(func->Token().file);
         return nullptr;
     }
 

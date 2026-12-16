@@ -2,6 +2,8 @@
 #include "LanguageType.h"
 #include "LanguageType.h"
 #include "LanguageType.h"
+#include "LanguageType.h"
+#include "LanguageType.h"
 #include <sstream>
 #include <venera/Helpers.h>
 
@@ -130,6 +132,20 @@ bool Venera::LanguageType::IsFloating() const
         return false;
 
     return IsOneOf(primitiveType, TokenType::TY_F32, TokenType::TY_F64);
+}
+
+bool Venera::LanguageType::IsInteger() const
+{
+    if (kind != LanguageTypeKind::PRIMITIVE)
+        return false;
+
+    return IsOneOf(primitiveType,
+        TokenType::TY_U8, TokenType::TY_U16, TokenType::TY_U32, TokenType::TY_U64,
+        TokenType::TY_I8, TokenType::TY_I16, TokenType::TY_I32, TokenType::TY_I64);
+}
+
+bool Venera::LanguageType::IsBoolean() const {
+    return kind == LanguageTypeKind::PRIMITIVE && primitiveType == TokenType::TY_BOOL;
 }
 
 uint64 Venera::LanguageType::MaxValue() const

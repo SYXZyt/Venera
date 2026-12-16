@@ -35,7 +35,7 @@ bool Venera::Analysis::Analyser::Coerce(std::shared_ptr<Parsing::Expression>& sl
     }
     else if (!from.IsFloating() && !from.IsUnsigned() && target.IsUnsigned())
     {
-        Error::Report(std::format("Implicit  conversion from signed {} to unsigned {}", from.ToString(), target.ToString()), slot->Token(), ErrorCode::W3001_SIGN_CHANGE);
+        Error::Report(std::format("Implicit conversion from signed {} to unsigned {}", from.ToString(), target.ToString()), slot->Token(), ErrorCode::W3001_SIGN_CHANGE);
         FileTracker::AddWarning(slot->Token().file);
     }
 

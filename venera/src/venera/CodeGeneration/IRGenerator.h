@@ -18,6 +18,8 @@ namespace Venera::CodeGeneration
 
         llvm::Type* MapType(const LanguageType& type) const;
 
+        llvm::Value* GenerateConversion(llvm::Value* v, const LanguageType& from, const LanguageType& to);
+
         llvm::Constant* GenerateInteger(const std::shared_ptr<Parsing::Integer>& integer);
         llvm::Constant* GenerateFloat(const std::shared_ptr<Parsing::Floating>& floating);
         llvm::Value* GenerateExpression(const std::shared_ptr<Parsing::Expression>& expr);
