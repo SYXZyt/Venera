@@ -18,28 +18,28 @@ llvm::Type* Venera::CodeGeneration::IRGenerator::MapType(const LanguageType& typ
 {
     switch (type.kind)
     {
-        case LanguageTypeKind::PRIMITIVE:
+    case LanguageTypeKind::PRIMITIVE:
+    {
+        switch (type.primitiveType)
         {
-            switch (type.primitiveType)
-            {
-                case Lexing::TokenType::TY_U8: return mBuilder->getInt8Ty();
-                case Lexing::TokenType::TY_U16: return mBuilder->getInt16Ty();
-                case Lexing::TokenType::TY_U32: return mBuilder->getInt32Ty();
-                case Lexing::TokenType::TY_U64: return mBuilder->getInt64Ty();
+        case Lexing::TokenType::TY_U8: return mBuilder->getInt8Ty();
+        case Lexing::TokenType::TY_U16: return mBuilder->getInt16Ty();
+        case Lexing::TokenType::TY_U32: return mBuilder->getInt32Ty();
+        case Lexing::TokenType::TY_U64: return mBuilder->getInt64Ty();
 
-                case Lexing::TokenType::TY_I8: return mBuilder->getInt8Ty();
-                case Lexing::TokenType::TY_I16: return mBuilder->getInt16Ty();
-                case Lexing::TokenType::TY_I32: return mBuilder->getInt32Ty();
-                case Lexing::TokenType::TY_I64: return mBuilder->getInt64Ty();
+        case Lexing::TokenType::TY_I8: return mBuilder->getInt8Ty();
+        case Lexing::TokenType::TY_I16: return mBuilder->getInt16Ty();
+        case Lexing::TokenType::TY_I32: return mBuilder->getInt32Ty();
+        case Lexing::TokenType::TY_I64: return mBuilder->getInt64Ty();
 
-                case Lexing::TokenType::TY_F32: return mBuilder->getFloatTy();
-                case Lexing::TokenType::TY_F64: return mBuilder->getDoubleTy();
+        case Lexing::TokenType::TY_F32: return mBuilder->getFloatTy();
+        case Lexing::TokenType::TY_F64: return mBuilder->getDoubleTy();
 
-                case Lexing::TokenType::TY_BOOL: return mBuilder->getIntNTy(1);
-            }
-
-            break;
+        case Lexing::TokenType::TY_BOOL: return mBuilder->getIntNTy(1);
         }
+
+        break;
+    }
     }
 
     return nullptr;
@@ -58,7 +58,7 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateConversion(llvm::Value
 
         if (tw < fw)
             return mBuilder->CreateTrunc(v, dst);
-        
+
         if (fw < tw)
             return from.IsUnsigned() ? mBuilder->CreateZExt(v, dst) : mBuilder->CreateSExt(v, dst);
 
@@ -169,82 +169,91 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateBinaryOperation(const 
 
     switch (binop->Operator().type)
     {
-        case Lexing::TokenType::OP_ADD:
-            if (isFloating)
-                return mBuilder->CreateFAdd(lhs, rhs, "fadd");
+    case Lexing::TokenType::OP_ADD:
+        if (isFloating)
+            return mBuilder->CreateFAdd(lhs, rhs, "fadd");
 
-            return mBuilder->CreateAdd(lhs, rhs, "add");
+        return mBuilder->CreateAdd(lhs, rhs, "add");
 
-        case Lexing::TokenType::OP_SUB:
-            if (isFloating)
-                return mBuilder->CreateFSub(lhs, rhs, "fsub");
+    case Lexing::TokenType::OP_SUB:
+        if (isFloating)
+            return mBuilder->CreateFSub(lhs, rhs, "fsub");
 
-            return mBuilder->CreateSub(lhs, rhs, "sub");
+        return mBuilder->CreateSub(lhs, rhs, "sub");
 
-        case Lexing::TokenType::OP_MUL:
-            if (isFloating)
-                return mBuilder->CreateFMul(lhs, rhs, "fmul");
+    case Lexing::TokenType::OP_MUL:
+        if (isFloating)
+            return mBuilder->CreateFMul(lhs, rhs, "fmul");
 
-            return mBuilder->CreateMul(lhs, rhs, "mul");
+        return mBuilder->CreateMul(lhs, rhs, "mul");
 
-        case Lexing::TokenType::OP_DIV:
-            return GenerateDivRem(lhs, rhs, operandType, false);
+    case Lexing::TokenType::OP_DIV:
+        return GenerateDivRem(lhs, rhs, operandType, false);
 
-        case Lexing::TokenType::OP_MOD:
-            return GenerateDivRem(lhs, rhs, operandType, true);
+    case Lexing::TokenType::OP_MOD:
+        return GenerateDivRem(lhs, rhs, operandType, true);
 
-        case Lexing::TokenType::OP_EQ:
-            if (isFloating)
-                return mBuilder->CreateFCmpOEQ(lhs, rhs, "eq");
+    case Lexing::TokenType::OP_EQ:
+        if (isFloating)
+            return mBuilder->CreateFCmpOEQ(lhs, rhs, "eq");
 
-            return mBuilder->CreateICmpEQ(lhs, rhs, "eq");
+        return mBuilder->CreateICmpEQ(lhs, rhs, "eq");
 
-        case Lexing::TokenType::OP_NEQ:
-            if (isFloating)
-                return mBuilder->CreateFCmpONE(lhs, rhs, "neq");
+    case Lexing::TokenType::OP_NEQ:
+        if (isFloating)
+            return mBuilder->CreateFCmpONE(lhs, rhs, "neq");
 
-            return mBuilder->CreateICmpNE(lhs, rhs, "neq");
+        return mBuilder->CreateICmpNE(lhs, rhs, "neq");
 
-        case Lexing::TokenType::OP_LSS:
-            if (isFloating)
-                return mBuilder->CreateFCmpOLT(lhs, rhs, "lss");
+    case Lexing::TokenType::OP_LSS:
+        if (isFloating)
+            return mBuilder->CreateFCmpOLT(lhs, rhs, "lss");
 
-            return isSigned
-                ? mBuilder->CreateICmpSLT(lhs, rhs, "lss")
-                : mBuilder->CreateICmpULT(lhs, rhs, "lss");
+        return isSigned
+            ? mBuilder->CreateICmpSLT(lhs, rhs, "lss")
+            : mBuilder->CreateICmpULT(lhs, rhs, "lss");
 
-        case Lexing::TokenType::OP_GRT:
-            if (isFloating)
-                return mBuilder->CreateFCmpOGT(lhs, rhs, "lse");
+    case Lexing::TokenType::OP_GRT:
+        if (isFloating)
+            return mBuilder->CreateFCmpOGT(lhs, rhs, "lse");
 
-            return isSigned
-                ? mBuilder->CreateICmpSGT(lhs, rhs, "grt")
-                : mBuilder->CreateICmpUGT(lhs, rhs, "grt");
+        return isSigned
+            ? mBuilder->CreateICmpSGT(lhs, rhs, "grt")
+            : mBuilder->CreateICmpUGT(lhs, rhs, "grt");
 
-        case Lexing::TokenType::OP_LSE:
-            if (isFloating)
-                return mBuilder->CreateFCmpOLE(lhs, rhs, "lse");
+    case Lexing::TokenType::OP_LSE:
+        if (isFloating)
+            return mBuilder->CreateFCmpOLE(lhs, rhs, "lse");
 
-            return isSigned
-                ? mBuilder->CreateICmpSLE(lhs, rhs, "lse")
-                : mBuilder->CreateICmpULE(lhs, rhs, "lse");
+        return isSigned
+            ? mBuilder->CreateICmpSLE(lhs, rhs, "lse")
+            : mBuilder->CreateICmpULE(lhs, rhs, "lse");
 
-        case Lexing::TokenType::OP_GRE:
-            if (isFloating)
-                return mBuilder->CreateFCmpOGE(lhs, rhs, "gre");
+    case Lexing::TokenType::OP_GRE:
+        if (isFloating)
+            return mBuilder->CreateFCmpOGE(lhs, rhs, "gre");
 
-            return isSigned
-                ? mBuilder->CreateICmpSGE(lhs, rhs, "gre")
-                : mBuilder->CreateICmpUGE(lhs, rhs, "gre");
+        return isSigned
+            ? mBuilder->CreateICmpSGE(lhs, rhs, "gre")
+            : mBuilder->CreateICmpUGE(lhs, rhs, "gre");
 
-        case Lexing::TokenType::KW_SHL:
-        case Lexing::TokenType::KW_SHR:
-            return GenerateShift(lhs, rhs, binop->Left()->GetType(), binop->Right()->GetType(), binop->Operator().type == Lexing::TokenType::KW_SHL);
+    case Lexing::TokenType::KW_SHL:
+    case Lexing::TokenType::KW_SHR:
+        return GenerateShift(lhs, rhs, binop->Left()->GetType(), binop->Right()->GetType(), binop->Operator().type == Lexing::TokenType::KW_SHL);
 
-        default:
-            Error::Report("Unknown operator", binop->Token(), ErrorCode::E0003_INTERNAL_COMPILER_ERROR);
-            FileTracker::AddError(binop->Token().file);
-            return nullptr;
+    case Lexing::TokenType::KW_BAND:
+        return mBuilder->CreateAnd(lhs, rhs, "band");
+
+    case Lexing::TokenType::KW_BOR:
+        return mBuilder->CreateOr(lhs, rhs, "bor");
+
+    case Lexing::TokenType::KW_BXOR:
+        return mBuilder->CreateXor(lhs, rhs, "bxor");
+
+    default:
+        Error::Report("Unknown operator", binop->Token(), ErrorCode::E0003_INTERNAL_COMPILER_ERROR);
+        FileTracker::AddError(binop->Token().file);
+        return nullptr;
     }
 }
 
@@ -289,13 +298,19 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateUnaryOperation(const s
     if (!expr)
         return nullptr;
 
-    if (unaryop->Token().type == Lexing::TokenType::KW_NOT)
-        return mBuilder->CreateNot(expr, "not");
-
-    if (unaryop->GetType().IsFloating())
-        return mBuilder->CreateFNeg(expr, "fneg");
-
-    return mBuilder->CreateNeg(expr, "neg");
+    switch (unaryop->Token().type)
+    {
+    case Lexing::TokenType::KW_NOT:
+    case Lexing::TokenType::KW_BNOT:
+        return mBuilder->CreateNot(expr, unaryop->Token().type == Lexing::TokenType::KW_NOT ? "not" : "bnot");
+    case Lexing::TokenType::OP_SUB:
+        return unaryop->GetType().IsFloating() ? mBuilder->CreateFNeg(expr, "fneg")
+            : mBuilder->CreateNeg(expr, "neg");
+    default:
+        Error::Report("Unknown operator", unaryop->Token(), ErrorCode::E0003_INTERNAL_COMPILER_ERROR);
+        FileTracker::AddError(unaryop->Token().file);
+        return nullptr;
+    }
 }
 
 llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateDivRem(llvm::Value* l, llvm::Value* r, const LanguageType& type, bool isRem)

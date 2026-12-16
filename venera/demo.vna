@@ -1,5 +1,9 @@
+// expect: error E3015
 PROGRAM DO
     DEF I32 Main DO
-        RETURN CAST (0 == 0 AND 1 == 1) AS I32
+        IF 1.5 BAND 1 == 0 DO
+            RETURN 1
+        END
+        RETURN 0
     END
 END
