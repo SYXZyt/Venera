@@ -4,10 +4,6 @@ project(Venera)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(LLVM REQUIRED CONFIG)
-message(STATUS "Found LLVM ${LLVM_PACKAGE_VERSION}")
-message(STATUS "Using LLVMConfig.cmake in: ${LLVM_DIR}")
-
 if(TARGET LLVMDebugInfoPDB AND DEFINED ENV{VSINSTALLDIR})
     get_target_property(_venera_pdb_libs LLVMDebugInfoPDB INTERFACE_LINK_LIBRARIES)
     if(_venera_pdb_libs MATCHES "diaguids\\.lib")
@@ -21,7 +17,8 @@ if(TARGET LLVMDebugInfoPDB AND DEFINED ENV{VSINSTALLDIR})
     endif()
 endif()
 
-add_executable(venera main.cpp
+# Everything except main.cpp, so the tests can link the compiler too
+add_library(venera_core STATIC
         src/venera/Type.h
         src/venera/Lexing/TokenType.h
         src/venera/Lexing/TokenType.cpp
@@ -71,31 +68,28 @@ add_executable(venera main.cpp
         src/venera/Parsing/Ast/Boolean.cpp
  "src/venera/Parsing/Ast/IfBranch.h" "src/venera/Parsing/Ast/IfBranch.cpp" "src/venera/Parsing/Ast/If.h" "src/venera/Parsing/Ast/If.cpp")
 
-target_include_directories(venera PUBLIC src)
-target_include_directories(venera SYSTEM PRIVATE ${LLVM_INCLUDE_DIRS})
+target_include_directories(venera_core PUBLIC src)
+target_include_directories(venera_core SYSTEM PUBLIC ${LLVM_INCLUDE_DIRS})
 
 if(MSVC)
-    target_compile_options(venera PRIVATE /external:W0)
-
-    # A Release-built LLVM uses the release CRT (/MD, _ITERATOR_DEBUG_LEVEL=0).
-    # Match it in every config so Debug builds can link; debug info is unaffected.
-    if(NOT LLVM_BUILD_TYPE STREQUAL "Debug")
-        set_target_properties(venera PROPERTIES MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
-        target_compile_definitions(venera PRIVATE _ITERATOR_DEBUG_LEVEL=0)
-    endif()
+    target_compile_options(venera_core PUBLIC /external:W0)
 endif()
 
-target_compile_definitions(venera PRIVATE
-    $<$<CONFIG:Debug>:VENERA_DBG_DIR="${CMAKE_CURRENT_LIST_DIR}">
-    $<$<CONFIG:Debug>:VENERA_DEBUG>
-)
-
 separate_arguments(LLVM_DEFINITIONS_LIST NATIVE_COMMAND ${LLVM_DEFINITIONS})
-target_compile_definitions(venera PRIVATE ${LLVM_DEFINITIONS_LIST})
+target_compile_definitions(venera_core PUBLIC ${LLVM_DEFINITIONS_LIST})
 
 if(LLVM_LINK_LLVM_DYLIB)
     set(LLVM_LIBS LLVM)
 else()
     llvm_map_components_to_libnames(LLVM_LIBS core native)
 endif()
-target_link_libraries(venera PRIVATE ${LLVM_LIBS})
+target_link_libraries(venera_core PUBLIC ${LLVM_LIBS})
+
+# The compiler executable
+add_executable(venera main.cpp)
+target_link_libraries(venera PRIVATE venera_core)
+
+target_compile_definitions(venera PRIVATE
+    $<$<CONFIG:Debug>:VENERA_DBG_DIR="${CMAKE_CURRENT_LIST_DIR}">
+    $<$<CONFIG:Debug>:VENERA_DEBUG>
+)
