@@ -8,7 +8,7 @@ bool Venera::Linker::Link(const std::string& objectPath, const std::string& outp
     llvm::ErrorOr<std::string> clang = llvm::sys::findProgramByName("clang");
     if (!clang)
     {
-        Error::Report("Could not find 'clang' on PATH, which is required for linking");
+        Error::Report("Could not find 'clang' on PATH, which is required for linking", std::nullopt, ErrorCode::E4000_NO_CLANG);
         return false;
     }
 
@@ -19,7 +19,7 @@ bool Venera::Linker::Link(const std::string& objectPath, const std::string& outp
 
     if (exitCode != 0)
     {
-        Error::Report(errorMessage.empty() ? std::format("Linking failed (clang exited with code {})", exitCode) : std::format("Linking failed: {}", errorMessage));
+        Error::Report(errorMessage.empty() ? std::format("Linking failed (clang exited with code {})", exitCode) : std::format("Linking failed: {}", errorMessage), std::nullopt, ErrorCode::E4001_CLANG_FAILED);
         return false;
     }
 

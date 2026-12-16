@@ -41,6 +41,8 @@ const char* Venera::ToString(ErrorCode code)
         case ErrorCode::E3009_CANNOT_COMPARE: return "E3009";
         case ErrorCode::E3010_IF_CONDITION_NOT_BOOL: return "E3010";
         case ErrorCode::E3011_DEAD_CODE: return "E3011";
+        case ErrorCode::E4000_NO_CLANG: return "E4000";
+        case ErrorCode::E4001_CLANG_FAILED: return "E4001";
         default: return "UNKNOWN";
     }
 }

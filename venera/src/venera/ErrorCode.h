@@ -47,6 +47,9 @@ namespace Venera
         E3009_CANNOT_COMPARE,
         E3010_IF_CONDITION_NOT_BOOL,
         E3011_DEAD_CODE,
+
+        E4000_NO_CLANG,
+        E4001_CLANG_FAILED,
     };
 
     extern const char* ToString(ErrorCode code);

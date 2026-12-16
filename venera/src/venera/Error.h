@@ -28,7 +28,7 @@ namespace Venera
 
         static void PrintErrorCodes();
 
-        static void Report(std::string_view message, std::optional<Lexing::Token> token = std::nullopt, ErrorCode code = ErrorCode::E0001_GENERIC_ERROR);
+        static void Report(std::string_view message, std::optional<Lexing::Token> token, ErrorCode code);
         static void ReportFailedFile();
     };
 }
