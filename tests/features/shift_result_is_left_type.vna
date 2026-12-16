@@ -1,0 +1,12 @@
+// expect: exit 1
+// expect: no warnings
+// A shift has the LEFT operand's type: 1ul SHL 4l is U64. With the common type it would be
+// U64 + I64 -> U64 and warn W3001 about the shift amount.
+PROGRAM DO
+    DEF I32 Main DO
+        IF 1ul SHL 4l == 16ul DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

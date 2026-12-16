@@ -1,0 +1,10 @@
+// expect: exit 1
+// SHR on an unsigned value shifts in zeros (lshr); ashr would give 4294967295
+PROGRAM DO
+    DEF I32 Main DO
+        IF 4294967280u SHR 28 == 15u DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

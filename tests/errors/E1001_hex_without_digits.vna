@@ -1,0 +1,7 @@
+// expect: error E1001
+// '$' must be followed by at least one hex digit
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN $
+    END
+END

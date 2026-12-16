@@ -1,0 +1,10 @@
+// expect: exit 1
+// SHR on a signed value copies the sign bit (ashr)
+PROGRAM DO
+    DEF I32 Main DO
+        IF -16 SHR 2 == -4 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

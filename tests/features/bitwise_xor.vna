@@ -1,0 +1,6 @@
+// expect: exit 240
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN $FF BXOR $0F
+    END
+END

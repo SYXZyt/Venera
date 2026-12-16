@@ -1,0 +1,10 @@
+// expect: exit 1
+// BNOT flips every bit, in the operand's own type
+PROGRAM DO
+    DEF I32 Main DO
+        IF BNOT -8 == 7 AND BNOT 0u == 4294967295u DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

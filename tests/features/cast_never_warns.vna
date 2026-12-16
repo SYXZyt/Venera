@@ -1,0 +1,8 @@
+// expect: exit 705032704
+// expect: no warnings
+// I64 -> I32 implicitly would warn W3000; through CAST it doesn't. 5000000000 mod 2^32 = 705032704
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN CAST I32 AS 5000000000l
+    END
+END

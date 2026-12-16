@@ -1,0 +1,10 @@
+// expect: exit 1
+// $F0 BAND $0F == 0 is ($F0 BAND $0F) == 0
+PROGRAM DO
+    DEF I32 Main DO
+        IF $F0 BAND $0F == 0 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

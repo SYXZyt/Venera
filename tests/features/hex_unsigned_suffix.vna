@@ -1,0 +1,10 @@
+// expect: exit 1
+// Hex literals take the same suffixes as decimal ones; this is the spec's own example
+PROGRAM DO
+    DEF I32 Main DO
+        IF $FFFFFFFFu > 1u DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

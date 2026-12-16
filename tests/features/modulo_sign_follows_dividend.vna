@@ -1,0 +1,10 @@
+// expect: exit 1
+// The remainder takes the dividend's sign: -7 % 3 == -1 and 7 % -3 == 1
+PROGRAM DO
+    DEF I32 Main DO
+        IF -7 % 3 == -1 AND 7 % -3 == 1 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

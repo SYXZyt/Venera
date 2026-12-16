@@ -1,0 +1,10 @@
+// expect: exit 1
+// MIN % -1 is defined as 0 (LLVM's srem would be undefined)
+PROGRAM DO
+    DEF I32 Main DO
+        IF -2147483648 % -1 == 0 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

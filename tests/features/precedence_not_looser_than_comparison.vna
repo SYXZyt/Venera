@@ -1,0 +1,10 @@
+// expect: exit 1
+// NOT 1 == 2 is NOT (1 == 2); (NOT 1) == 2 would be a type error
+PROGRAM DO
+    DEF I32 Main DO
+        IF NOT 1 == 2 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

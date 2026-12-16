@@ -1,0 +1,7 @@
+// expect: exit 4
+// 1 SHL 1 + 1 is 1 SHL (1 + 1)
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 1 SHL 1 + 1
+    END
+END

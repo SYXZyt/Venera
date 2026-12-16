@@ -1,0 +1,8 @@
+// expect: exit 1
+// BAND binds tighter than BXOR, which binds tighter than BOR: 1 BOR (2 BXOR (3 BAND 6)) == 1
+// Left to right at one level would give ((1 BOR 2) BXOR 3) BAND 6 == 0
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 1 BOR 2 BXOR 3 BAND 6
+    END
+END

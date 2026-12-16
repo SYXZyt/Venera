@@ -1,0 +1,10 @@
+// expect: exit 3
+// Chapter 2 milestone: NOT (1 == 2) AND ((F0 & 3C) == 30); CAST truncates 3.95 to 3; -7 % 3 == -1
+PROGRAM DO
+    DEF I32 Main DO
+        IF NOT 1 == 2 AND ($F0 BAND $3C) == $30 DO
+            RETURN CAST I32 AS (7.9 / 2.0) + -7 % 3 + 1
+        END
+        RETURN 0
+    END
+END

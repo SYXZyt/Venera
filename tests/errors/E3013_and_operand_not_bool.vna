@@ -1,0 +1,10 @@
+// expect: error E3013
+// AND, OR and NOT only take BOOL; an integer isn't TRUE or FALSE
+PROGRAM DO
+    DEF I32 Main DO
+        IF TRUE AND 1 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

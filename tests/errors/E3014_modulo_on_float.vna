@@ -1,0 +1,7 @@
+// expect: error E3014
+// % only takes integers
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 5 % 2.0
+    END
+END

@@ -1,0 +1,6 @@
+// expect: exit 60
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN $FC BAND $3F
+    END
+END

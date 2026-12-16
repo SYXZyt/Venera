@@ -1,0 +1,10 @@
+// expect: exit 1
+// The untyped shift amount defaults on its own; the left operand decides the width (I64 here)
+PROGRAM DO
+    DEF I32 Main DO
+        IF 1l SHL 40 == 1099511627776l DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

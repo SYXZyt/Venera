@@ -1,0 +1,6 @@
+// expect: error E2007
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN CAST 5 AS 1
+    END
+END

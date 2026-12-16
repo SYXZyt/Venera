@@ -1,0 +1,10 @@
+// expect: exit 1
+// I8 + I8 stays 8-bit: 127 + 1 wraps to -128
+PROGRAM DO
+    DEF I32 Main DO
+        IF CAST I8 AS 127 + CAST I8 AS 1 == -128 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

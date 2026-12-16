@@ -1,0 +1,10 @@
+// expect: exit 1
+// Widening sign-extends a signed source and zero-extends an unsigned one
+PROGRAM DO
+    DEF I32 Main DO
+        IF CAST I64 AS CAST I32 AS $FFFFFFFFu == -1l AND CAST U64 AS 4294967295u == 4294967295ul DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

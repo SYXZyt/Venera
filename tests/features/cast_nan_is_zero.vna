@@ -1,0 +1,10 @@
+// expect: exit 1
+// NaN converts to 0 (spec 4.3.1); 0.0 / 0.0 is NaN
+PROGRAM DO
+    DEF I32 Main DO
+        IF CAST I32 AS (0.0 / 0.0) == 0 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

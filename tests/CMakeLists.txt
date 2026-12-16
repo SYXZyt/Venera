@@ -27,9 +27,14 @@ target_compile_definitions(venera_tests PRIVATE
 # The .vna tests run the real compiler, so build it whenever the tests are built
 add_dependencies(venera_tests venera)
 
+# The list of .vna tests is read when the test runner starts, but CTest caches it until
+# venera_tests.exe changes. Make VnaTests.cpp depend on every .vna file, so adding, removing
+# or renaming one rebuilds the runner on the next build, and the new list shows up.
+file(GLOB_RECURSE VENERA_VNA_TESTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.vna")
+set_source_files_properties(VnaTests.cpp PROPERTIES OBJECT_DEPENDS "${VENERA_VNA_TESTS}")
+
 include(GoogleTest)
-# PRE_TEST: list the tests when CTest runs rather than after each build,
-# so a new .vna file shows up in Test Explorer without rebuilding
+# PRE_TEST: list the tests when CTest runs, not as part of the build
 # NO_PRETTY_VALUES: name .vna tests after the file (Vna/VnaTest.Compile/features_comments), not the full path
 gtest_discover_tests(venera_tests
     DISCOVERY_MODE PRE_TEST

@@ -1,0 +1,12 @@
+// expect: exit 1
+PROGRAM DO
+    DEF I32 Main DO
+        IF FALSE OR FALSE DO
+            RETURN 2
+        END
+        IF FALSE OR TRUE DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

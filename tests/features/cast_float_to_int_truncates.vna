@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// CAST never warns; float -> int truncates toward zero
+PROGRAM DO
+    DEF I32 Main DO
+        IF CAST I32 AS 7.9 == 7 AND CAST I32 AS -7.9 == -7 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

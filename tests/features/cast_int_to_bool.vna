@@ -1,0 +1,10 @@
+// expect: exit 1
+// Any non-zero integer is TRUE. The untyped 5 has no numeric context here, so it takes the default type first
+PROGRAM DO
+    DEF I32 Main DO
+        IF CAST BOOL AS 5 AND NOT CAST BOOL AS 0 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

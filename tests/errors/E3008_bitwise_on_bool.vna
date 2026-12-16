@@ -1,0 +1,10 @@
+// expect: error E3008
+// Use AND/OR on BOOL, not BAND/BOR
+PROGRAM DO
+    DEF I32 Main DO
+        IF TRUE BAND FALSE DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

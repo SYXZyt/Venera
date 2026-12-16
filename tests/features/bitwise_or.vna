@@ -1,0 +1,6 @@
+// expect: exit 255
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN $F0 BOR $0F
+    END
+END

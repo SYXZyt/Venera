@@ -1,0 +1,6 @@
+// expect: exit 16
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 256 SHR 4
+    END
+END

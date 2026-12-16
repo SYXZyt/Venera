@@ -1,0 +1,10 @@
+// expect: exit 1
+// TRUE OR (TRUE AND FALSE) is TRUE; (TRUE OR TRUE) AND FALSE would be FALSE
+PROGRAM DO
+    DEF I32 Main DO
+        IF TRUE OR TRUE AND FALSE DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

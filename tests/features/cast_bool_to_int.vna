@@ -1,0 +1,7 @@
+// expect: exit 2
+// TRUE converts to 1
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN CAST I32 AS TRUE + CAST I32 AS TRUE + CAST I32 AS FALSE
+    END
+END

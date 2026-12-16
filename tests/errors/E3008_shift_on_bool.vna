@@ -1,0 +1,6 @@
+// expect: error E3008
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN TRUE SHL 1
+    END
+END

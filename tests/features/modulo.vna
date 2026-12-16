@@ -1,0 +1,6 @@
+// expect: exit 2
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 17 % 5
+    END
+END
