@@ -1,5 +1,8 @@
-// Hello
-/* This is a comment */
 PROGRAM DO
     DEF I32 Main DO
-        RETURN --1
+        ELSE DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

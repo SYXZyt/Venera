@@ -475,7 +475,7 @@ std::shared_ptr<Venera::Parsing::Statement> Venera::Parsing::Parser::ParseStatem
     }
     else if (Check(Lexing::TokenType::KW_ELSE))
     {
-        Error::Report("'else' cannot appear outside of 'if' block");
+        Error::Report("'else' cannot appear outside of 'if' block", Current(), ErrorCode::E2011_ELSE_OUTSIDE_OF_IF);
         FileTracker::AddError(Current().file);
         Sync();
         return nullptr;
