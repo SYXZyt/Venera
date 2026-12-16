@@ -1,6 +1,6 @@
 PROGRAM DO
     DEF I32 Main DO
-        ELSE DO
+        IF -TRUE DO
             RETURN 1
         END
         RETURN 0

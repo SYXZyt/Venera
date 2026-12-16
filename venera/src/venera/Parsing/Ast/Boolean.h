@@ -18,6 +18,7 @@ namespace Venera::Parsing
         Boolean(Lexing::Token token, bool value) :
             Expression(std::move(token)),
             mValue(value) {
+            mType = LanguageType::Boolean;
         }
     };
 }

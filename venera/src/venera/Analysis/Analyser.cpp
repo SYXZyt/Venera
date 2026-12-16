@@ -64,6 +64,13 @@ void Venera::Analysis::Analyser::AnalyseUnary(std::shared_ptr<Parsing::UnaryOp> 
 
     LanguageType type = unaryop->GetExpression()->GetType();
     unaryop->SetType(type);
+
+    if (type == LanguageType::Boolean)
+    {
+        Error::Report(std::format("Unary operator '{}' not supported on 'BOOL' type", unaryop->Token().lexeme), unaryop->Token(), ErrorCode::E3007_INVALID_UNARY);
+        FileTracker::AddError(unaryop->Token().file);
+        return;
+    }
 }
 
 void Venera::Analysis::Analyser::AnalyseFunction(std::shared_ptr<Parsing::FunctionDefinition> function)
