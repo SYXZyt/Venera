@@ -9,9 +9,20 @@ namespace Venera::Analysis
         std::shared_ptr<Parsing::Program> mAst;
         Parsing::FunctionDefinition* mCurrentFunction;
 
-        void AnalyseExpression(std::shared_ptr<Parsing::Expression> expression);
-        void AnalyseBinary(std::shared_ptr<Parsing::BinaryOp> binaryop);
-        void AnalyseUnary(std::shared_ptr<Parsing::UnaryOp> unaryop);
+        bool Coerce(std::shared_ptr<Parsing::Expression>& slot, const LanguageType& target);
+
+        bool IsNarrowing(const LanguageType& from, const LanguageType& to);
+
+        LanguageType ContextFor(const LanguageType& other, const Parsing::Expression& untyped);
+
+        LanguageType DefaultIntegerType(const Parsing::Expression& e) const;
+        bool FitsI32(const Parsing::Expression& e, bool negative = false) const;
+
+        LanguageType CheckBinary(Parsing::BinaryOp& binary);
+        LanguageType CheckExpression(std::shared_ptr<Parsing::Expression>& slot, const LanguageType* expected = nullptr);
+
+        // Resolve an untyped int
+        void Finalise(std::shared_ptr<Parsing::Expression>& slot, const LanguageType& target);
 
         void AnalyseFunction(std::shared_ptr<Parsing::FunctionDefinition> function);
 
@@ -19,8 +30,6 @@ namespace Venera::Analysis
         bool AnalyseBlock(std::shared_ptr<Parsing::Block> block);
         void AnalyseReturn(std::shared_ptr<Parsing::Return> ret);
         bool AnalyseIf(std::shared_ptr<Parsing::If> _if);
-
-        bool TryCoerceLiteral(const std::shared_ptr<Parsing::Expression>& value, const LanguageType& expected);
 
     public:
         void Analyse();

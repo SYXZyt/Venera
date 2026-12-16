@@ -17,6 +17,10 @@ namespace Venera::Parsing
             return mReturnValue;
         }
 
+        std::shared_ptr<Expression>& ReturnSlot() {
+            return mReturnValue;
+        }
+
         void Dump(int indent) override;
 
         Return(std::shared_ptr<Expression> returnValue, Lexing::Token token) :

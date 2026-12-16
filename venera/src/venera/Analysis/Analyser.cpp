@@ -1,86 +1,263 @@
 #include "Analyser.h"
+#include "Analyser.h"
 #include <venera/Error.h>
 #include <venera/FileTracker.h>
 #include <format>
 
-void Venera::Analysis::Analyser::AnalyseExpression(std::shared_ptr<Parsing::Expression> expression)
-{
-    if (std::shared_ptr binary = std::dynamic_pointer_cast<Parsing::BinaryOp>(expression))
-    {
-        AnalyseBinary(binary);
-    }
-    else if (std::shared_ptr unary = std::dynamic_pointer_cast<Parsing::UnaryOp>(expression))
-    {
-        AnalyseUnary(unary);
-    }
+template<typename T>
+T* As(const std::shared_ptr<Venera::Parsing::Expression>& e) {
+    return dynamic_cast<T*>(e.get());
 }
 
-void Venera::Analysis::Analyser::AnalyseBinary(std::shared_ptr<Parsing::BinaryOp> binaryop)
+bool Venera::Analysis::Analyser::Coerce(std::shared_ptr<Parsing::Expression>& slot, const LanguageType& target)
 {
-    AnalyseExpression(binaryop->Left());
-    AnalyseExpression(binaryop->Right());
+    // Copy this as we may be overwriting the slot
+    LanguageType from = slot->GetType();
 
-    LanguageType lhs = binaryop->Left()->GetType();
-    LanguageType rhs = binaryop->Right()->GetType();
-
-    if (binaryop->IsComparison())
+    if (from.kind == LanguageTypeKind::UNTYPED_INT)
     {
-        binaryop->SetType(LanguageType::Boolean);
+        if (!target.IsNumeric())
+            return false;
 
-        if (
-            !(lhs.IsNumeric() && rhs.IsNumeric()) &&
-            !(lhs == LanguageType::Boolean && rhs == LanguageType::Boolean) &&
-            lhs != rhs
-            )
-        {
-            Error::Report(std::format("Cannot compare types '{} and '{}'", lhs.ToString(), rhs.ToString()), binaryop->Token(), ErrorCode::E3009_CANNOT_COMPARE);
-            FileTracker::AddError(binaryop->Token().file);
-        }
-
-        return;
+        Finalise(slot, target);
+        return true;
     }
 
-    if (lhs == LanguageType::Runtime || rhs == LanguageType::Runtime)
+    if (from == target)
+        return true;
+
+    if (!from.IsNumeric() || !target.IsNumeric())
+        return false;
+
+    if (IsNarrowing(from, target))
     {
-        binaryop->SetType(LanguageType::Runtime);
-        return;
+        Error::Report(std::format("Implicit narrowing conversion from {} to {}", from.ToString(), target.ToString()), slot->Token(), ErrorCode::W3000_IMPLICIT_NARROWING);
+        FileTracker::AddWarning(slot->Token().file);
+    }
+    else if (!from.IsFloating() && !from.IsUnsigned() && target.IsUnsigned())
+    {
+        Error::Report(std::format("Implicit  conversion from signed {} to unsigned {}", from.ToString(), target.ToString()), slot->Token(), ErrorCode::W3001_SIGN_CHANGE);
+        FileTracker::AddWarning(slot->Token().file);
+    }
+
+    slot = std::make_shared<Parsing::Cast>(slot, target, false);
+    return true;
+}
+
+bool Venera::Analysis::Analyser::IsNarrowing(const LanguageType& from, const LanguageType& to)
+{
+    // float -> int is always narrowing
+    if (from.IsFloating() && !to.IsFloating())
+        return true;
+
+    // double to float is narrowing
+    if (from.IsFloating() && to.IsFloating())
+        return to.BitWidth() < from.BitWidth();
+
+    // int -> float: exact up to 16 bit for float and 32 bit for double
+    if (to.IsFloating())
+        return from.BitWidth() > (to.BitWidth() == 32 ? 16u : 32u);
+
+    // int -> smaller int always
+    return to.BitWidth() < from.BitWidth();
+}
+
+Venera::LanguageType Venera::Analysis::Analyser::ContextFor(const LanguageType& other, const Parsing::Expression& untyped)
+{
+    if (other.IsNumeric())
+        return other;
+
+    return DefaultIntegerType(untyped);
+}
+
+Venera::LanguageType Venera::Analysis::Analyser::DefaultIntegerType(const Parsing::Expression& e) const {
+    return FitsI32(e) ? LanguageType::Int32 : LanguageType::Int64;
+}
+
+bool Venera::Analysis::Analyser::FitsI32(const Parsing::Expression& e, bool negative) const
+{
+    if (auto* lit = dynamic_cast<const Parsing::Integer*>(&e))
+        return negative ? lit->Value() <= 2147483648ull : lit->Value() <= 2147483647ull;
+    else if (auto* un = dynamic_cast<const Parsing::UnaryOp*>(&e))
+        return FitsI32(*un->GetExpression(), !negative);
+    else if (auto* bin = dynamic_cast<const Parsing::BinaryOp*>(&e))
+        return FitsI32(*bin->Left()) && FitsI32(*bin->Right());
+
+    return true;
+}
+
+Venera::LanguageType Venera::Analysis::Analyser::CheckBinary(Parsing::BinaryOp& binary)
+{
+    LanguageType lt = CheckExpression(binary.LeftSlot());
+    LanguageType rt = CheckExpression(binary.RightSlot());
+
+    if (lt == LanguageType::Runtime || rt == LanguageType::Runtime)
+        return LanguageType::Runtime;
+
+    // An untyped side takes the other sides type
+    if (lt.kind == LanguageTypeKind::UNTYPED_INT && rt.kind != LanguageTypeKind::UNTYPED_INT)
+    {
+        Finalise(binary.LeftSlot(), ContextFor(rt, *binary.Left()));
+        lt = binary.Left()->GetType();
+    }
+    if (rt.kind == LanguageTypeKind::UNTYPED_INT && lt.kind != LanguageTypeKind::UNTYPED_INT)
+    {
+        Finalise(binary.RightSlot(), ContextFor(lt, *binary.Right()));
+        rt = binary.Right()->GetType();
+    }
+
+    if (lt.kind == LanguageTypeKind::UNTYPED_INT && rt.kind == LanguageTypeKind::UNTYPED_INT)
+    {
+        if (!binary.IsComparison())
+            return LanguageType::Untyped;
+
+        LanguageType type = DefaultIntegerType(binary);
+        Finalise(binary.LeftSlot(), type);
+        Finalise(binary.RightSlot(), type);
+        return LanguageType::Boolean;
+    }
+
+    if (binary.IsArithmetic())
+    {
+        if (!lt.IsNumeric() || !rt.IsNumeric())
+        {
+            // If both are bools then we have a specific error
+            if (lt == LanguageType::Boolean || rt == LanguageType::Boolean)
+            {
+                Error::Report("Cannot perform arithmetic on 'BOOL' type", binary.Operator(), ErrorCode::E3008_OPERATOR_ON_BOOL);
+                FileTracker::AddError(binary.Operator().file);
+                return LanguageType::Runtime;
+            }
+            else
+            {
+                Error::Report(std::format("Cannot perform arithmetic on types '{}' and '{}'", lt.ToString(), rt.ToString()), binary.Operator(), ErrorCode::E3012_OPERATOR_TYPE_MISMATCH);
+                FileTracker::AddError(binary.Operator().file);
+                return LanguageType::Runtime;
+            }
+        }
+
+        LanguageType common = LanguageType::CommonNumericType(lt, rt);
+        Coerce(binary.LeftSlot(), common);
+        Coerce(binary.RightSlot(), common);
+        return common;
+    }
+
+    if (binary.IsComparison())
+    {
+        if (lt == LanguageType::Boolean && rt == LanguageType::Boolean)
+        {
+            if (binary.Operator().type != Lexing::TokenType::OP_EQ && binary.Operator().type != Lexing::TokenType::OP_NEQ)
+            {
+                Error::Report("Can only use '==' and '!=' on 'BOOL' operands", binary.Operator(), ErrorCode::E3008_OPERATOR_ON_BOOL);
+                FileTracker::AddError(binary.Operator().file);
+                return LanguageType::Runtime;
+            }
+
+            return LanguageType::Boolean;
+        }
+
+        if (lt.IsNumeric() && rt.IsNumeric())
+        {
+            LanguageType common = LanguageType::CommonNumericType(lt, rt);
+            Coerce(binary.LeftSlot(), common);
+            Coerce(binary.RightSlot(), common);
+
+            return LanguageType::Boolean;
+        }
+
+        Error::Report(std::format("Cannot compare types {} and {}", lt.ToString(), rt.ToString()), binary.Operator(), ErrorCode::E3009_CANNOT_COMPARE);
+        FileTracker::AddError(binary.Operator().file);
+        return LanguageType::Runtime;
+    }
+
+    return LanguageType::Runtime;
+}
+
+Venera::LanguageType Venera::Analysis::Analyser::CheckExpression(std::shared_ptr<Parsing::Expression>& slot, const LanguageType* expected)
+{
+    LanguageType type;
+    if (Parsing::Integer* integer = As<Parsing::Integer>(slot))
+    {
+        type = integer->GetType();
+    }
+    else if (Parsing::UnaryOp* unary = As<Parsing::UnaryOp>(slot))
+    {
+        LanguageType t = CheckExpression(unary->GetSlot());
+        if (t == LanguageType::Runtime)
+            return LanguageType::Runtime;
+
+        if (t.kind == LanguageTypeKind::UNTYPED_INT)
+            type.kind = LanguageTypeKind::UNTYPED_INT;
+        else if (t.IsNumeric())
+            type = t;
+        else
+        {
+            if (t == LanguageType::Boolean)
+            {
+                Error::Report(std::format("Cannot perform operator '{}' on BOOL", unary->Token()), slot->Token(), ErrorCode::E3007_INVALID_UNARY);
+                FileTracker::AddError(unary->Token().file);
+                return LanguageType::Runtime;
+            }
+        }
+    }
+    else if (Parsing::BinaryOp* binop = As<Parsing::BinaryOp>(slot))
+    {
+        type = CheckBinary(*binop);
     }
     else
     {
-        binaryop->SetType(lhs.IsNumeric() && rhs.IsNumeric() ? LanguageType::CommonNumericType(lhs, rhs) : (lhs == rhs ? lhs : LanguageType::Runtime));
+        return slot->GetType();
     }
 
-    if (binaryop->GetType() == LanguageType::Runtime)
-    {
-        Error::Report(std::format("Cannot implicitly combine operand types '{}' and '{}'", lhs.ToString(), rhs.ToString()), binaryop->Operator(), ErrorCode::E3006_INCOMPATIBLE_OPERAND_TYPES);
-        FileTracker::AddError(binaryop->Operator().file);
-    }
+    slot->SetType(type);
 
-    if (binaryop->GetType() == LanguageType::Boolean && !binaryop->IsComparison())
-    {
-        Error::Report("BOOLs do not support arithmetic operations", binaryop->Operator(), ErrorCode::E3008_ARITHMETIC_ON_BOOL);
-        FileTracker::AddError(binaryop->Operator().file);
-    }
+    if (expected && expected->IsNumeric() && type.kind == LanguageTypeKind::UNTYPED_INT)
+        Finalise(slot, *expected);
 
-    if (binaryop->IsComparison() && binaryop->Left()->GetType() != binaryop->Right()->GetType())
-    {
-        Error::Report("Failed to compare types", binaryop->Token(), ErrorCode::E3009_CANNOT_COMPARE);
-        FileTracker::AddError(binaryop->Operator().file);
-    }
+    return slot->GetType();
 }
 
-void Venera::Analysis::Analyser::AnalyseUnary(std::shared_ptr<Parsing::UnaryOp> unaryop)
+void Venera::Analysis::Analyser::Finalise(std::shared_ptr<Parsing::Expression>& slot, const LanguageType& target)
 {
-    AnalyseExpression(unaryop->GetExpression());
-
-    LanguageType type = unaryop->GetExpression()->GetType();
-    unaryop->SetType(type);
-
-    if (type == LanguageType::Boolean)
-    {
-        Error::Report(std::format("Unary operator '{}' not supported on 'BOOL' type", unaryop->Token().lexeme), unaryop->Token(), ErrorCode::E3007_INVALID_UNARY);
-        FileTracker::AddError(unaryop->Token().file);
+    if (slot->GetType().kind != LanguageTypeKind::UNTYPED_INT)
         return;
+
+    if (auto lit = As<Parsing::Integer>(slot))
+    {
+        if (target.IsFloating()) {}
+        else if (!target.FitsLiteral(lit->Value(), false))
+        {
+            Error::Report(std::format("Literal '{}' does not fit in {}", lit->Token().lexeme, target.ToString()), lit->Token(), ErrorCode::E3004_LITERAL_DOES_NOT_FIT);
+            FileTracker::AddError(lit->Token().file);
+            return;
+        }
+
+        slot->SetType(target);
+    }
+    else if (auto un = As<Parsing::UnaryOp>(slot))
+    {
+        if (auto lit = As<Parsing::Integer>(un->GetSlot()))
+        {
+            if (!target.FitsLiteral(lit->Value(), true))
+            {
+                Error::Report(std::format("Literal '{}' does not fit in {}", lit->Token().lexeme, target.ToString()), lit->Token(), ErrorCode::E3004_LITERAL_DOES_NOT_FIT);
+                FileTracker::AddError(lit->Token().file);
+                return;
+            }
+            
+            lit->SetType(target);
+        }
+        else
+        {
+            Finalise(un->GetSlot(), target);
+        }
+        slot->SetType(target);
+    }
+    else if (auto bin = As<Parsing::BinaryOp>(slot))
+    {
+        Finalise(bin->LeftSlot(), target);
+        Finalise(bin->RightSlot(), target);
+        slot->SetType(target);
     }
 }
 
@@ -133,44 +310,16 @@ bool Venera::Analysis::Analyser::AnalyseStatements(const std::vector<std::shared
     return returns;
 }
 
-bool Venera::Analysis::Analyser::TryCoerceLiteral(const std::shared_ptr<Parsing::Expression>& value, const LanguageType& expected)
-{
-    std::shared_ptr literal = std::dynamic_pointer_cast<Parsing::Integer>(value);
-    if (!literal)
-        return false;
-
-    if (!expected.FitsUnsignedValue(literal->Value()))
-    {
-        Error::Report(std::format("Literal '{}' does not fit in {}", literal->Value(), expected.ToString()), value->Token(), ErrorCode::E3004_LITERAL_DOES_NOT_FIT);
-        FileTracker::AddError(value->Token().file);
-        return true;
-    }
-
-    literal->SetType(expected);
-    return true;
-}
-
 void Venera::Analysis::Analyser::AnalyseReturn(std::shared_ptr<Parsing::Return> ret)
 {
-    std::shared_ptr<Parsing::Expression> value = ret->ReturnValue();
-    if (!value)
+    LanguageType t = CheckExpression(ret->ReturnSlot());
+    if (t == LanguageType::Runtime)
         return;
 
-    AnalyseExpression(value);
-
-    const LanguageType& expected = mCurrentFunction->ReturnType();
-
-    if (TryCoerceLiteral(value, expected))
-        return;
-
-    LanguageType type = value->GetType();
-    if (type == LanguageType::Runtime)
-        return;
-
-    if (type != expected)
+    if (!Coerce(ret->ReturnSlot(), mCurrentFunction->ReturnType()))
     {
-        Error::Report(std::format("Function '{}' returns {} but the return value is {}", mCurrentFunction->Name().lexeme, expected.ToString(), type.ToString()), value->Token(), ErrorCode::E3002_RETURN_TYPE_MISMATCH);
-        FileTracker::AddError(value->Token().file);
+        Error::Report(std::format("Function '{}' returns {} but the return value is {}", mCurrentFunction->Name().lexeme, mCurrentFunction->ReturnType().ToString(), t.ToString()), ret->Token(), ErrorCode::E3002_RETURN_TYPE_MISMATCH);
+        FileTracker::AddError(ret->Token().file);
     }
 }
 
@@ -180,12 +329,16 @@ bool Venera::Analysis::Analyser::AnalyseIf(std::shared_ptr<Parsing::If> _if)
 
     for (const std::shared_ptr<Parsing::IfBranch>& branch : _if->Branches())
     {
-        AnalyseExpression(branch->Condition());
-        LanguageType conditionType = branch->Condition()->GetType();
-
-        if (conditionType != LanguageType::Runtime && conditionType != LanguageType::Boolean)
+        LanguageType t = CheckExpression(branch->ConditionSlot());
+        if (t.kind == LanguageTypeKind::UNTYPED_INT)
         {
-            Error::Report(std::format("'IF' condition must be 'BOOL', but got '{}'", conditionType.ToString()), branch->Token(), ErrorCode::E3010_IF_CONDITION_NOT_BOOL);
+            Finalise(branch->ConditionSlot(), DefaultIntegerType(*branch->Condition()));
+            t = branch->Condition()->GetType();
+        }
+
+        if (t != LanguageType::Runtime && t != LanguageType::Boolean)
+        {
+            Error::Report(std::format("'IF' condition must be 'BOOL', but got '{}'", t.ToString()), branch->Token(), ErrorCode::E3010_IF_CONDITION_NOT_BOOL);
             FileTracker::AddError(branch->Token().file);
         }
 

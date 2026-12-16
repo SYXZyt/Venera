@@ -18,6 +18,10 @@ namespace Venera::Parsing
             return mCondition;
         }
 
+        std::shared_ptr<Expression>& ConditionSlot() {
+            return mCondition;
+        }
+
         const std::vector<std::shared_ptr<Statement>>& Body() const {
             return mStatements;
         }

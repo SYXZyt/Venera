@@ -1,4 +1,5 @@
 #include "BinaryOp.h"
+#include "BinaryOp.h"
 #include <print>
 #include <string>
 #include <venera/Helpers.h>
@@ -9,6 +10,15 @@ bool Venera::Parsing::BinaryOp::IsComparison() const
         Lexing::TokenType::OP_EQ, Lexing::TokenType::OP_NEQ,
         Lexing::TokenType::OP_GRT, Lexing::TokenType::OP_GRE,
         Lexing::TokenType::OP_LSS, Lexing::TokenType::OP_LSE);
+}
+
+bool Venera::Parsing::BinaryOp::IsArithmetic() const
+{
+    return IsOneOf(mOp.type,
+        Lexing::TokenType::OP_ADD,
+        Lexing::TokenType::OP_SUB,
+        Lexing::TokenType::OP_MUL,
+        Lexing::TokenType::OP_DIV);
 }
 
 void Venera::Parsing::BinaryOp::Dump(int indent)

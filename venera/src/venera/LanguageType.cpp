@@ -1,4 +1,7 @@
 #include "LanguageType.h"
+#include "LanguageType.h"
+#include "LanguageType.h"
+#include "LanguageType.h"
 #include <sstream>
 #include <venera/Helpers.h>
 
@@ -129,8 +132,16 @@ bool Venera::LanguageType::IsFloating() const
     return IsOneOf(primitiveType, TokenType::TY_F32, TokenType::TY_F64);
 }
 
-bool Venera::LanguageType::CanCoerce(const LanguageType& a, const LanguageType& b)
+uint64 Venera::LanguageType::MaxValue() const
 {
+    uint32 bits = BitWidth();
+    if (IsUnsigned())
+        return bits == 64 ? UINT64_MAX : (1ull << bits) - 1;
+
+    return (1ull << (bits - 1)) - 1;
+}
+
+bool Venera::LanguageType::CanCoerce(const LanguageType& a, const LanguageType& b) {
     return a.IsNumeric() && b.IsNumeric();
 }
 
@@ -152,6 +163,37 @@ bool Venera::LanguageType::FitsUnsignedValue(uint64 value) const
         case TokenType::TY_I64: return value <= INT64_MAX;
 
         default: return false;
+    }
+}
+
+bool Venera::LanguageType::FitsLiteral(uint64 m, bool negative) const
+{
+    if (IsFloating())
+        return true;
+
+    if (negative)
+    {
+        if (IsUnsigned())
+            return m == 0;
+
+        return m <= MaxValue() + 1;
+    }
+
+    return m <= MaxValue();
+}
+
+uint32 Venera::LanguageType::BitWidth() const
+{
+    switch (primitiveType)
+    {
+    case Lexing::TokenType::TY_I32:
+    case Lexing::TokenType::TY_U32:
+        return 32;
+    case Lexing::TokenType::TY_I64:
+    case Lexing::TokenType::TY_U64:
+        return 64;
+    default:
+        return 0;
     }
 }
 

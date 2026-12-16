@@ -24,7 +24,16 @@ namespace Venera::Parsing
             return mRhs;
         }
 
+        std::shared_ptr<Expression>& LeftSlot() {
+            return mLhs;
+        }
+
+        std::shared_ptr<Expression>& RightSlot() {
+            return mRhs;
+        }
+
         bool IsComparison() const;
+        bool IsArithmetic() const;
 
         void Dump(int indent) override;
 

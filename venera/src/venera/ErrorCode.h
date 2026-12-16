@@ -43,13 +43,17 @@ namespace Venera
         E3005_CANNOT_CALL_MAIN,
         E3006_INCOMPATIBLE_OPERAND_TYPES,
         E3007_INVALID_UNARY,
-        E3008_ARITHMETIC_ON_BOOL,
+        E3008_OPERATOR_ON_BOOL,
         E3009_CANNOT_COMPARE,
         E3010_IF_CONDITION_NOT_BOOL,
         E3011_DEAD_CODE,
+        E3012_OPERATOR_TYPE_MISMATCH,
 
         E4000_NO_CLANG,
         E4001_CLANG_FAILED,
+
+        W3000_IMPLICIT_NARROWING,
+        W3001_SIGN_CHANGE,
     };
 
     extern const char* ToString(ErrorCode code);

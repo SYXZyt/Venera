@@ -37,7 +37,7 @@ const char* Venera::ToString(ErrorCode code)
         case ErrorCode::E3005_CANNOT_CALL_MAIN: return "E3005";
         case ErrorCode::E3006_INCOMPATIBLE_OPERAND_TYPES: return "E3006";
         case ErrorCode::E3007_INVALID_UNARY: return "E3007";
-        case ErrorCode::E3008_ARITHMETIC_ON_BOOL: return "E3008";
+        case ErrorCode::E3008_OPERATOR_ON_BOOL: return "E3008";
         case ErrorCode::E3009_CANNOT_COMPARE: return "E3009";
         case ErrorCode::E3010_IF_CONDITION_NOT_BOOL: return "E3010";
         case ErrorCode::E3011_DEAD_CODE: return "E3011";

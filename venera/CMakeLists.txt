@@ -66,7 +66,7 @@ add_library(venera_core STATIC
         src/venera/Parsing/Ast/UnaryOp.cpp
         src/venera/Parsing/Ast/Boolean.h
         src/venera/Parsing/Ast/Boolean.cpp
- "src/venera/Parsing/Ast/IfBranch.h" "src/venera/Parsing/Ast/IfBranch.cpp" "src/venera/Parsing/Ast/If.h" "src/venera/Parsing/Ast/If.cpp")
+ "src/venera/Parsing/Ast/IfBranch.h" "src/venera/Parsing/Ast/IfBranch.cpp" "src/venera/Parsing/Ast/If.h" "src/venera/Parsing/Ast/If.cpp" "src/venera/Parsing/Ast/Cast.h" "src/venera/Parsing/Ast/Cast.cpp")
 
 target_include_directories(venera_core PUBLIC src)
 target_include_directories(venera_core SYSTEM PUBLIC ${LLVM_INCLUDE_DIRS})

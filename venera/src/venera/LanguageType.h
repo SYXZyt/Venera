@@ -42,7 +42,12 @@ namespace Venera
         bool IsNumeric() const;
         bool IsFloating() const;
 
+        uint64 MaxValue() const;
+
         bool FitsUnsignedValue(uint64 value) const;
+        bool FitsLiteral(uint64 m, bool negative) const;
+
+        uint32 BitWidth() const;
 
         static LanguageType CommonNumericType(const LanguageType& a, const LanguageType& b);
     };

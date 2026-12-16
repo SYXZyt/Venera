@@ -14,6 +14,10 @@ namespace Venera::Parsing
             return mExpr;
         }
 
+        std::shared_ptr<Expression>& GetSlot() {
+            return mExpr;
+        }
+
         void Dump(int indent) override;
 
         UnaryOp(Lexing::Token token, std::shared_ptr<Expression> expr) :
