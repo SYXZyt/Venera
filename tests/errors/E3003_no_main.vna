@@ -1,0 +1,6 @@
+// expect: error E3003
+PROGRAM DO
+    DEF I32 Start DO
+        RETURN 0
+    END
+END

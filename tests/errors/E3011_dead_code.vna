@@ -1,0 +1,7 @@
+// expect: error E3011
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 1
+        RETURN 2
+    END
+END

@@ -1,0 +1,9 @@
+// expect: exit 1
+PROGRAM DO
+    DEF I32 Main DO
+        IF 4000000000u / 2u == 2000000000u DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

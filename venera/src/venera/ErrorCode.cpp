@@ -15,6 +15,7 @@ const char* Venera::ToString(ErrorCode code)
         case ErrorCode::E1003_UNKNOWN_ESCAPE_SEQUENCE: return "E1003";
         case ErrorCode::E1004_UNTERMINATED_STRING: return "E1004";
         case ErrorCode::E1005_UNTERMINATED_CHAR: return "E1005";
+        case ErrorCode::E1006_UNTERMINATED_COMMENT: return "E1006";
         case ErrorCode::E2000_UNEXPECTED_EOF: return "E2000";
         case ErrorCode::E2001_NO_PROGRAM: return "E2001";
         case ErrorCode::E2002_NO_DO: return "E2002";
@@ -26,6 +27,8 @@ const char* Venera::ToString(ErrorCode code)
         case ErrorCode::E2008_EXPECTED_IDENTIFIER: return "E2008";
         case ErrorCode::E2009_EXPECTED_END: return "E2009";
         case ErrorCode::E2010_EXPECTED_CLOSED_PARENTHESIS: return "E2010";
+        case ErrorCode::E2011_ELSE_OUTSIDE_OF_IF: return "E2011";
+        case ErrorCode::E2012_CHAINED_COMPARISON: return "E2012";
         case ErrorCode::E3000_MAIN_NOT_I32: return "E3000";
         case ErrorCode::E3001_FUNCTION_NO_RETURN: return "E3001";
         case ErrorCode::E3002_RETURN_TYPE_MISMATCH: return "E3002";
@@ -34,6 +37,10 @@ const char* Venera::ToString(ErrorCode code)
         case ErrorCode::E3005_CANNOT_CALL_MAIN: return "E3005";
         case ErrorCode::E3006_INCOMPATIBLE_OPERAND_TYPES: return "E3006";
         case ErrorCode::E3007_INVALID_UNARY: return "E3007";
+        case ErrorCode::E3008_ARITHMETIC_ON_BOOL: return "E3008";
+        case ErrorCode::E3009_CANNOT_COMPARE: return "E3009";
+        case ErrorCode::E3010_IF_CONDITION_NOT_BOOL: return "E3010";
+        case ErrorCode::E3011_DEAD_CODE: return "E3011";
         default: return "UNKNOWN";
     }
 }

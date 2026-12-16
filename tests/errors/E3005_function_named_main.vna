@@ -1,0 +1,9 @@
+// expect: error E3005
+PROGRAM DO
+    DEF I32 main DO
+        RETURN 0
+    END
+    DEF I32 Main DO
+        RETURN 0
+    END
+END

@@ -1,0 +1,6 @@
+// expect: error E2007
+PROGRAM DO
+    DEF Foo Main DO
+        RETURN 0
+    END
+END

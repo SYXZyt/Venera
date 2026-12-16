@@ -1,0 +1,6 @@
+// expect: exit 20
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN (2 + 3) * 4
+    END
+END

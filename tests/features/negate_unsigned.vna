@@ -1,0 +1,10 @@
+// expect: exit 1
+// Unary minus is allowed on unsigned values and wraps
+PROGRAM DO
+    DEF I32 Main DO
+        IF -1u == 4294967295u DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

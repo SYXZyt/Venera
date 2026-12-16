@@ -121,10 +121,6 @@ static std::optional<std::string> ReadFile(const std::filesystem::path& path)
 
 int main(int argc, char** argv)
 {
-#ifdef VENERA_DBG_DIR
-    std::filesystem::current_path(VENERA_DBG_DIR);
-#endif
-
 #ifdef VENERA_DEBUG
     std::array<const char*, 5> args = {
         argv[0],
@@ -134,8 +130,14 @@ int main(int argc, char** argv)
         "--emit-ir"
     };
 
-    argc = static_cast<int>(args.size());
-    argv = const_cast<char**>(args.data());
+    if (argc == 1)
+    {
+#ifdef VENERA_DBG_DIR
+        std::filesystem::current_path(VENERA_DBG_DIR);
+#endif
+        argc = (int)args.size();
+        argv = const_cast<char**>(args.data());
+    }
 #endif
 
     std::optional<Options> options = ParseArgs(argc, argv);

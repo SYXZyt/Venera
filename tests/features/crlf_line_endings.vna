@@ -1,0 +1,7 @@
+// expect: exit 9
+// Windows line endings must work
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 9
+    END
+END

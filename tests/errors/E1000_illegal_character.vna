@@ -1,0 +1,6 @@
+// expect: error E1000
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 1 @ 2
+    END
+END

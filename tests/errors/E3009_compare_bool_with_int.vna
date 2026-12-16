@@ -1,0 +1,9 @@
+// expect: error E3009
+PROGRAM DO
+    DEF I32 Main DO
+        IF TRUE == 1 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

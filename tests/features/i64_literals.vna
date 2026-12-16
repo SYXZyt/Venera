@@ -1,0 +1,10 @@
+// expect: exit 1
+// 3000000000 doesn't fit I32, so it is an I64; '1l' is an I64 too
+PROGRAM DO
+    DEF I32 Main DO
+        IF 3000000000 + 1l > 3000000000 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

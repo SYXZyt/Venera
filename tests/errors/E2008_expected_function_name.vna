@@ -1,0 +1,6 @@
+// expect: error E2008
+PROGRAM DO
+    DEF I32 DO
+        RETURN 0
+    END
+END

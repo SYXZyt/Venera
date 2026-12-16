@@ -1,0 +1,10 @@
+// expect: exit 1
+// Signed values compare as signed: -1 < 1
+PROGRAM DO
+    DEF I32 Main DO
+        IF -1 < 1 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

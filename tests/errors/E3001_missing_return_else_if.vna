@@ -1,0 +1,10 @@
+// expect: error E3001
+PROGRAM DO
+    DEF I32 Main DO
+        IF 1 == 1 DO
+            RETURN 1
+        ELSE IF 2 == 2 DO
+            RETURN 2
+        END
+    END
+END

@@ -1,0 +1,10 @@
+// expect: exit 5
+// 20 - 10 - 5 must be (20 - 10) - 5, and 100 / 10 / 2 must be (100 / 10) / 2
+PROGRAM DO
+    DEF I32 Main DO
+        IF 100 / 10 / 2 == 5 DO
+            RETURN 20 - 10 - 5
+        END
+        RETURN 0
+    END
+END

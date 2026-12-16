@@ -1,0 +1,9 @@
+// expect: exit 5
+// A line comment
+/* A block comment
+   over several lines */
+PROGRAM DO /* inline */
+    DEF I32 Main DO
+        RETURN 2 /* between tokens */ + 3 // trailing
+    END
+END

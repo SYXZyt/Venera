@@ -1,0 +1,6 @@
+// expect: error E2002
+PROGRAM
+    DEF I32 Main DO
+        RETURN 0
+    END
+END

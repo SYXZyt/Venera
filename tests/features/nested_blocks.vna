@@ -1,0 +1,10 @@
+// expect: exit 6
+PROGRAM DO
+    DEF I32 Main DO
+        DO
+            DO
+                RETURN 6
+            END
+        END
+    END
+END

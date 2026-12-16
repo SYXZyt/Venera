@@ -1,0 +1,7 @@
+// expect: exit 1
+// '-' applies to the next operand only: (-1) + 2, not -(1 + 2)
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN -1 + 2
+    END
+END

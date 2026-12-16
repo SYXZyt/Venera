@@ -1,0 +1,6 @@
+// expect: error E2006
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 99999999999999999999
+    END
+END

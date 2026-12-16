@@ -1,0 +1,6 @@
+// expect: error E3000
+PROGRAM DO
+    DEF F32 Main DO
+        RETURN 1.0f
+    END
+END

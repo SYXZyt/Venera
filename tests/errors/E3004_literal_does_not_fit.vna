@@ -1,0 +1,6 @@
+// expect: error E3004
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 3000000000
+    END
+END

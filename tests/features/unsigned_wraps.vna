@@ -1,0 +1,10 @@
+// expect: exit 1
+// 0 - 1 wraps to the largest U32
+PROGRAM DO
+    DEF I32 Main DO
+        IF 0u - 1u == 4294967295u DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

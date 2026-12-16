@@ -1,0 +1,9 @@
+// expect: error E2012
+PROGRAM DO
+    DEF I32 Main DO
+        IF 1 < 2 < 3 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

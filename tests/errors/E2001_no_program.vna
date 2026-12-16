@@ -1,0 +1,4 @@
+// expect: error E2001
+DEF I32 Main DO
+    RETURN 0
+END
