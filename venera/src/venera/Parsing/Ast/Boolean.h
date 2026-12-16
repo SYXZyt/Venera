@@ -15,10 +15,6 @@ namespace Venera::Parsing
 
         void Dump(int indent) override;
 
-        LanguageType ResolveType() override {
-            return LanguageType::Boolean;
-        }
-
         Boolean(Lexing::Token token, bool value) :
             Expression(std::move(token)),
             mValue(value) {

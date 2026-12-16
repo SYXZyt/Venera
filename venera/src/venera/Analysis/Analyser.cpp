@@ -20,25 +20,38 @@ void Venera::Analysis::Analyser::AnalyseBinary(std::shared_ptr<Parsing::BinaryOp
     AnalyseExpression(binaryop->Left());
     AnalyseExpression(binaryop->Right());
 
-    LanguageType lhs = binaryop->Left()->ResolveType();
-    LanguageType rhs = binaryop->Right()->ResolveType();
+    LanguageType lhs = binaryop->Left()->GetType();
+    LanguageType rhs = binaryop->Right()->GetType();
+
+    if (binaryop->IsComparison())
+    {
+        binaryop->SetType(LanguageType::Boolean);
+        return;
+    }
 
     if (lhs == LanguageType::Runtime || rhs == LanguageType::Runtime)
+    {
+        binaryop->SetType(LanguageType::Runtime);
         return;
+    }
+    else
+    {
+        binaryop->SetType(lhs.IsNumeric() && rhs.IsNumeric() ? LanguageType::CommonNumericType(lhs, rhs) : (lhs == rhs ? lhs : LanguageType::Runtime));
+    }
 
-    if (binaryop->ResolveType() == LanguageType::Runtime)
+    if (binaryop->GetType() == LanguageType::Runtime)
     {
         Error::Report(std::format("Cannot implicitly combine operand types '{}' and '{}'", lhs.ToString(), rhs.ToString()), binaryop->Operator(), ErrorCode::E3006_INCOMPATIBLE_OPERAND_TYPES);
         FileTracker::AddError(binaryop->Operator().file);
     }
 
-    if (binaryop->ResolveType() == LanguageType::Boolean && !binaryop->IsComparison())
+    if (binaryop->GetType() == LanguageType::Boolean && !binaryop->IsComparison())
     {
         Error::Report("BOOLs do not support arithmetic operations", binaryop->Operator(), ErrorCode::E3008_ARITHMETIC_ON_BOOL);
         FileTracker::AddError(binaryop->Operator().file);
     }
 
-    if (binaryop->IsComparison() && binaryop->Left()->ResolveType() != binaryop->Right()->ResolveType())
+    if (binaryop->IsComparison() && binaryop->Left()->GetType() != binaryop->Right()->GetType())
     {
         Error::Report("Failed to compare types", binaryop->Token(), ErrorCode::E3009_CANNOT_COMPARE);
         FileTracker::AddError(binaryop->Operator().file);
@@ -49,9 +62,8 @@ void Venera::Analysis::Analyser::AnalyseUnary(std::shared_ptr<Parsing::UnaryOp> 
 {
     AnalyseExpression(unaryop->GetExpression());
 
-    LanguageType type = unaryop->GetExpression()->ResolveType();
-    if (type == LanguageType::Runtime)
-        return;
+    LanguageType type = unaryop->GetExpression()->GetType();
+    unaryop->SetType(type);
 }
 
 void Venera::Analysis::Analyser::AnalyseFunction(std::shared_ptr<Parsing::FunctionDefinition> function)
@@ -133,7 +145,7 @@ void Venera::Analysis::Analyser::AnalyseReturn(std::shared_ptr<Parsing::Return> 
     if (TryCoerceLiteral(value, expected))
         return;
 
-    LanguageType type = value->ResolveType();
+    LanguageType type = value->GetType();
     if (type == LanguageType::Runtime)
         return;
 
@@ -151,7 +163,7 @@ bool Venera::Analysis::Analyser::AnalyseIf(std::shared_ptr<Parsing::If> _if)
     for (const std::shared_ptr<Parsing::IfBranch>& branch : _if->Branches())
     {
         AnalyseExpression(branch->Condition());
-        LanguageType conditionType = branch->Condition()->ResolveType();
+        LanguageType conditionType = branch->Condition()->GetType();
 
         if (conditionType != LanguageType::Runtime && conditionType != LanguageType::Boolean)
         {

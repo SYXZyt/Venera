@@ -7,7 +7,6 @@ namespace Venera::Parsing
     {
     private:
         int64 mValue;
-        LanguageType mType;
 
     public:
         int64 Value() const {
@@ -16,18 +15,10 @@ namespace Venera::Parsing
 
         void Dump(int indent) override;
 
-        LanguageType ResolveType() override {
-            return mType;
-        }
-
-        void SetType(LanguageType type) {
-            mType = std::move(type);
-        }
-
-        Integer(Lexing::Token token, int64 value, LanguageType type) :
+        Integer(Lexing::Token token, int64 value) :
             Expression(std::move(token)),
-            mValue(value),
-            mType(std::move(type)) {
+            mValue(value) {
+            mType = LanguageType::Int32;
         }
     };
 }

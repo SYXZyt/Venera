@@ -8,15 +8,22 @@ namespace Venera::Parsing
     {
     protected:
         Lexing::Token mToken;
+        LanguageType mType;
 
     public:
         const Lexing::Token Token() const {
             return mToken;
         }
 
-        virtual void Dump(int indent) = 0;
+        const LanguageType& GetType() const {
+            return mType;
+        }
 
-        virtual LanguageType ResolveType() = 0;
+        void SetType(LanguageType type) {
+            mType = std::move(type);
+        }
+
+        virtual void Dump(int indent) = 0;
 
         Expression(Lexing::Token token) :
             mToken(std::move(token)) {

@@ -16,8 +16,6 @@ namespace Venera::Parsing
 
         void Dump(int indent) override;
 
-        LanguageType ResolveType() override;
-
         UnaryOp(Lexing::Token token, std::shared_ptr<Expression> expr) :
             Expression(std::move(token)),
             mExpr(std::move(expr)) {

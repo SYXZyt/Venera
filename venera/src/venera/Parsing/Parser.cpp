@@ -182,7 +182,7 @@ std::shared_ptr<Venera::Parsing::Integer> Venera::Parsing::Parser::ParseBase10()
     if (isUnsigned)
     {
         LanguageType unsignedType = isLong || raw > UINT32_MAX ? LanguageType::UInt64 : LanguageType::UInt32;
-        return std::make_shared<Integer>(token, (int64)raw, unsignedType);
+        return std::make_shared<Integer>(token, (int64)raw);
     }
 
     if (raw > INT64_MAX)
@@ -195,7 +195,7 @@ std::shared_ptr<Venera::Parsing::Integer> Venera::Parsing::Parser::ParseBase10()
     }
 
     LanguageType type = isLong || raw > INT32_MAX ? LanguageType::Int64 : LanguageType::Int32;
-    return std::make_shared<Integer>(token, (int64)raw, type);
+    return std::make_shared<Integer>(token, (int64)raw);
 }
 
 std::shared_ptr<Venera::Parsing::Floating> Venera::Parsing::Parser::ParseFloating()
@@ -215,7 +215,7 @@ std::shared_ptr<Venera::Parsing::Floating> Venera::Parsing::Parser::ParseFloatin
         return nullptr;
     }
 
-    return std::make_shared<Floating>(token, raw, isFloat ? LanguageType::Float32 : LanguageType::Float64);
+    return std::make_shared<Floating>(token, raw);
 }
 
 std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParsePrimary()

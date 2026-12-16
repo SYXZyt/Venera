@@ -28,8 +28,6 @@ namespace Venera::Parsing
 
         void Dump(int indent) override;
 
-        LanguageType ResolveType() override;
-
         BinaryOp(Lexing::Token token, std::shared_ptr<Expression> left, std::shared_ptr<Expression> right, Lexing::Token op) :
             Expression(std::move(token)),
             mLhs(std::move(left)),

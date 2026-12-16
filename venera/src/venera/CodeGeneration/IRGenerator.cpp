@@ -44,13 +44,13 @@ llvm::Type* Venera::CodeGeneration::IRGenerator::MapType(const LanguageType& typ
 
 llvm::Constant* Venera::CodeGeneration::IRGenerator::GenerateInteger(const std::shared_ptr<Parsing::Integer>& integer)
 {
-    llvm::Type* type = MapType(integer->ResolveType());
-    return llvm::ConstantInt::get(type, integer->Value(), !integer->ResolveType().IsUnsigned());
+    llvm::Type* type = MapType(integer->GetType());
+    return llvm::ConstantInt::get(type, integer->Value(), !integer->GetType().IsUnsigned());
 }
 
 llvm::Constant* Venera::CodeGeneration::IRGenerator::GenerateFloat(const std::shared_ptr<Parsing::Floating>& floating)
 {
-    llvm::Type* type = MapType(floating->ResolveType());
+    llvm::Type* type = MapType(floating->GetType());
     return llvm::ConstantFP::get(type, floating->Value());
 }
 
@@ -74,7 +74,7 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateExpression(const std::
     }
     else if (std::shared_ptr boolean = std::dynamic_pointer_cast<Parsing::Boolean>(expr))
     {
-        llvm::Type* type = MapType(expr->ResolveType());
+        llvm::Type* type = MapType(expr->GetType());
         return llvm::ConstantInt::get(type, boolean->Value() ? 1 : 0);
     }
     else
@@ -93,7 +93,7 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateBinaryOperation(const 
     if (!lhs || !rhs)
         return nullptr;
 
-    LanguageType exprType = binop->ResolveType();
+    LanguageType exprType = binop->GetType();
 
     if (exprType == LanguageType::Runtime)
     {
@@ -102,7 +102,7 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateBinaryOperation(const 
         return nullptr;
     }
 
-    LanguageType operandType = binop->Left()->ResolveType();
+    LanguageType operandType = binop->Left()->GetType();
     bool isSigned = !operandType.IsUnsigned();
     bool isFloating = operandType.IsFloating();
 
@@ -177,14 +177,14 @@ llvm::Value* Venera::CodeGeneration::IRGenerator::GenerateUnaryOperation(const s
     if (!expr)
         return nullptr;
 
-    if (!unaryop->ResolveType().IsNumeric())
+    if (!unaryop->GetType().IsNumeric())
     {
         Error::Report("Cannot generate expression", unaryop->Token(), ErrorCode::E0003_INTERNAL_COMPILER_ERROR);
         FileTracker::AddError(unaryop->Token().file);
         return nullptr;
     }
 
-    if (unaryop->ResolveType().IsFloating())
+    if (unaryop->GetType().IsFloating())
         return mBuilder->CreateFNeg(expr, "fneg");
 
     return mBuilder->CreateNeg(expr, "neg");
