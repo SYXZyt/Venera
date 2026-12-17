@@ -1,5 +1,4 @@
 #include "Analyser.h"
-#include "Analyser.h"
 #include <venera/Error.h>
 #include <venera/FileTracker.h>
 #include <format>
@@ -27,10 +26,12 @@ bool Venera::Analysis::Analyser::Coerce(std::shared_ptr<Parsing::Expression>& sl
             return false;
 
         Finalise(slot, target);
-
         from = slot->GetType();
-        if (from.kind == LanguageTypeKind::UNTYPED_INT)
-            return true;
+
+        if (from.kind != LanguageTypeKind::UNTYPED_INT && from != target)
+            slot = std::make_shared<Parsing::Cast>(slot, target, false);
+
+        return true;
     }
 
     if (from == target)
@@ -196,12 +197,12 @@ Venera::LanguageType Venera::Analysis::Analyser::CheckBinary(Parsing::BinaryOp& 
     // An untyped side takes the other sides type
     if (lt.kind == LanguageTypeKind::UNTYPED_INT && rt.kind != LanguageTypeKind::UNTYPED_INT)
     {
-        Finalise(binary.LeftSlot(), ContextFor(rt, *binary.Left()));
+        Coerce(binary.LeftSlot(), ContextFor(rt, *binary.Left()));
         lt = binary.Left()->GetType();
     }
     if (rt.kind == LanguageTypeKind::UNTYPED_INT && lt.kind != LanguageTypeKind::UNTYPED_INT)
     {
-        Finalise(binary.RightSlot(), ContextFor(lt, *binary.Right()));
+        Coerce(binary.RightSlot(), ContextFor(lt, *binary.Right()));
         rt = binary.Right()->GetType();
     }
 
@@ -374,7 +375,7 @@ Venera::LanguageType Venera::Analysis::Analyser::CheckExpression(std::shared_ptr
     slot->SetType(type);
 
     if (expected && expected->IsNumeric() && type.kind == LanguageTypeKind::UNTYPED_INT)
-        Finalise(slot, *expected);
+        Coerce(slot, *expected);
 
     return slot->GetType();
 }
