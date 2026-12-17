@@ -12,6 +12,8 @@ namespace Venera::Lexing
         L_PAREN,
         R_PAREN,
 
+        COMMA,
+
         KW_PROGRAM,
         KW_DO,
         KW_END,
@@ -30,6 +32,15 @@ namespace Venera::Lexing
         KW_BNOT,
         KW_SHL,
         KW_SHR,
+        KW_WRITE,
+        KW_INC,
+        KW_DEC,
+
+        CA_ADD,
+        CA_SUB,
+        CA_MUL,
+        CA_DIV,
+        CA_MOD,
 
         OP_ADD,
         OP_SUB,

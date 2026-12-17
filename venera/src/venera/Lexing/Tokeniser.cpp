@@ -221,6 +221,10 @@ void Venera::Lexing::Tokeniser::Tokenise()
         {
             mTokens.push_back(std::move(BuildSingleCharToken(TokenType::R_PAREN)));
         }
+        else if (Current() == ',')
+        {
+            mTokens.push_back(std::move(BuildSingleCharToken(TokenType::COMMA)));
+        }
         else if (Current() == '+')
         {
             mTokens.push_back(std::move(BuildSingleCharToken(TokenType::OP_ADD)));

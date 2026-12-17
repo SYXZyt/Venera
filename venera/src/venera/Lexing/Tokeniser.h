@@ -33,6 +33,12 @@ namespace Venera::Lexing
             { "BNOT", TokenType::KW_BNOT },
             { "SHL", TokenType::KW_SHL },
             { "SHR", TokenType::KW_SHR },
+            { "WRITE", TokenType::KW_WRITE },
+            { "ADD", TokenType::CA_ADD },
+            { "SUB", TokenType::CA_SUB },
+            { "MUL", TokenType::CA_MUL },
+            { "DIV", TokenType::CA_DIV },
+            { "MOD", TokenType::CA_MOD },
 
             { "U8", TokenType::TY_U8 },
             { "U16", TokenType::TY_U16 },

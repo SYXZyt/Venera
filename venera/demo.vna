@@ -1,11 +1,10 @@
-// expect: exit 1
-// Out-of-range floats saturate at the target's limits (spec 4.3.1): fptoui.sat / fptosi.sat
 PROGRAM DO
     DEF I32 Main DO
-        IF 2.5f + BNOT 1 == 0.5f DO
-            RETURN 1
+        NAME DO
+            I32 x, y
+            F32 f
         END
 
-        RETURN CAST (2.5f) AS F32
+        RETURN 0
     END
 END
