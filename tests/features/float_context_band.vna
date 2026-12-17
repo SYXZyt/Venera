@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// BAND is integer-only: the untyped 6 BAND 3 is done as I32 (2), then cast to F64
+PROGRAM DO
+    DEF I32 Main DO
+        IF 2.5 + (6 BAND 3) == 4.5 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

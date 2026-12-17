@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// % is integer-only: 7 % 4 is done as I32 (3), then cast to F64
+PROGRAM DO
+    DEF I32 Main DO
+        IF 2.5 + (7 % 4) == 5.5 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// 5 BOR 2 = 7 and 5 BXOR 1 = 4, both done as I32 then cast to F64
+PROGRAM DO
+    DEF I32 Main DO
+        IF 0.5 + (5 BOR 2) == 7.5 AND 0.5 + (5 BXOR 1) == 4.5 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

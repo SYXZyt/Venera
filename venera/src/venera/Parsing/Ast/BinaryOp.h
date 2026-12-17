@@ -35,6 +35,8 @@ namespace Venera::Parsing
         bool IsComparison() const;
         bool IsArithmetic() const;
         bool IsShift() const;
+        bool IsBitwise() const;
+        bool IsIntegerOnly() const;
 
         void Dump(int indent) override;
 

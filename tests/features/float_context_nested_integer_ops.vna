@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// The integer type flows through nested integer-only ops: BNOT (1 BAND 3) = BNOT 1 = -2
+PROGRAM DO
+    DEF I32 Main DO
+        IF 2.5 + BNOT (1 BAND 3) == 0.5 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

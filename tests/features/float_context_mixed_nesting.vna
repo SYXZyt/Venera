@@ -1,0 +1,12 @@
+// expect: exit 1
+// expect: no warnings
+// An integer-only op nested under a float one gets cast where it meets it:
+// 1 + BNOT 1 is F64 1.0 + (F64)(-2), and -(1 BAND 3) is F64 -((F64)1)
+PROGRAM DO
+    DEF I32 Main DO
+        IF 2.5 + (1 + BNOT 1) == 1.5 AND 2.5 + -(1 BAND 3) == 1.5 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

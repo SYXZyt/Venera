@@ -1,7 +1,8 @@
-// expect: error E3015
+// expect: exit 1
+// Out-of-range floats saturate at the target's limits (spec 4.3.1): fptoui.sat / fptosi.sat
 PROGRAM DO
     DEF I32 Main DO
-        IF 1.5 BAND 1 == 0 DO
+        IF CAST 300.0 AS U8 == 255 AND CAST -5.0 AS U8 == 0 AND CAST -1000.0 AS I8 == -128 DO
             RETURN 1
         END
         RETURN 0

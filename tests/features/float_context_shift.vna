@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// SHL is integer-only: 1 SHL 3 is done as I32 (8), then cast to F64
+PROGRAM DO
+    DEF I32 Main DO
+        IF 2.5 + (1 SHL 3) == 10.5 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

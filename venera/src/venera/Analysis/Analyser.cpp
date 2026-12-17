@@ -27,7 +27,10 @@ bool Venera::Analysis::Analyser::Coerce(std::shared_ptr<Parsing::Expression>& sl
             return false;
 
         Finalise(slot, target);
-        return true;
+
+        from = slot->GetType();
+        if (from.kind == LanguageTypeKind::UNTYPED_INT)
+            return true;
     }
 
     if (from == target)
@@ -213,7 +216,7 @@ Venera::LanguageType Venera::Analysis::Analyser::CheckBinary(Parsing::BinaryOp& 
         return LanguageType::Boolean;
     }
 
-    if (binary.IsArithmetic())
+    if (binary.IsArithmetic() || binary.IsBitwise())
     {
         if (!lt.IsNumeric() || !rt.IsNumeric())
         {
@@ -236,9 +239,10 @@ Venera::LanguageType Venera::Analysis::Analyser::CheckBinary(Parsing::BinaryOp& 
         if (common == LanguageType::Runtime)
             return LanguageType::Runtime;
 
-        if (common.IsFloating() && binary.Operator().type == Lexing::TokenType::OP_MOD)
+        bool integerOnly = binary.Operator().type == Lexing::TokenType::OP_MOD || binary.IsBitwise();
+        if (common.IsFloating() && integerOnly)
         {
-            Error::Report(std::format("Operator '%' needs integer operands but got '{}'", common.ToString()), binary.Operator(),  ErrorCode::E3015_INTEGER_OPERATOR_ON_FLOAT);
+            Error::Report(std::format("Operator '{}' needs integer operands but got '{}'", binary.Operator().lexeme, common.ToString()), binary.Operator(), ErrorCode::E3015_INTEGER_OPERATOR_ON_FLOAT);
             FileTracker::AddError(binary.Operator().file);
             return LanguageType::Runtime;
         }
@@ -279,6 +283,9 @@ Venera::LanguageType Venera::Analysis::Analyser::CheckBinary(Parsing::BinaryOp& 
         return LanguageType::Runtime;
     }
 
+    Error::Report("Unhandled binary operation", binary.Token(), ErrorCode::E0003_INTERNAL_COMPILER_ERROR);
+    FileTracker::AddError(binary.Token().file);
+
     return LanguageType::Runtime;
 }
 
@@ -295,30 +302,55 @@ Venera::LanguageType Venera::Analysis::Analyser::CheckExpression(std::shared_ptr
         if (t == LanguageType::Runtime)
             return LanguageType::Runtime;
 
-        if (unary->Token().type == Lexing::TokenType::KW_NOT)
+        switch (unary->Token().type)
         {
-            if (t != LanguageType::Boolean)
+            case Lexing::TokenType::KW_NOT:
             {
-                ReportNotBool(unary->Token(), *unary->GetExpression(), t);
-                return LanguageType::Runtime;
-            }
+                if (t != LanguageType::Boolean)
+                {
+                    ReportNotBool(unary->Token(), *unary->GetExpression(), t);
+                    return LanguageType::Runtime;
+                }
 
-            type = LanguageType::Boolean;
-        }
-        else
-        {
-            if (t.kind == LanguageTypeKind::UNTYPED_INT)
-                type.kind = LanguageTypeKind::UNTYPED_INT;
-            else if (t.IsNumeric())
-                type = t;
-            else
+                type = LanguageType::Boolean;
+                break;
+            }
+            case Lexing::TokenType::KW_BNOT:
             {
                 if (t == LanguageType::Boolean)
                 {
-                    Error::Report(std::format("Cannot perform operator '{}' on BOOL", unary->Token()), slot->Token(), ErrorCode::E3007_INVALID_UNARY);
+                    Error::Report("Cannot perform operator 'BNOT' on 'BOOL'", unary->Token(), ErrorCode::E3007_INVALID_UNARY);
                     FileTracker::AddError(unary->Token().file);
                     return LanguageType::Runtime;
                 }
+
+                if (t.IsFloating())
+                {
+                    Error::Report(std::format("Cannot perform operator 'BNOT' on '{}'", t.ToString()), unary->Token(), ErrorCode::E3015_INTEGER_OPERATOR_ON_FLOAT);
+                    FileTracker::AddError(unary->Token().file);
+                    return LanguageType::Runtime;
+                }
+
+                type = t;
+                break;
+            }
+            default:
+            {
+                if (t.kind == LanguageTypeKind::UNTYPED_INT)
+                    type.kind = LanguageTypeKind::UNTYPED_INT;
+                else if (t.IsNumeric())
+                    type = t;
+                else
+                {
+                    if (t == LanguageType::Boolean)
+                    {
+                        Error::Report(std::format("Cannot perform operator '{}' on BOOL", unary->Token()), slot->Token(), ErrorCode::E3007_INVALID_UNARY);
+                        FileTracker::AddError(unary->Token().file);
+                        return LanguageType::Runtime;
+                    }
+                }
+
+                break;
             }
         }
     }
@@ -366,28 +398,41 @@ void Venera::Analysis::Analyser::Finalise(std::shared_ptr<Parsing::Expression>& 
     }
     else if (auto un = As<Parsing::UnaryOp>(slot))
     {
+        bool negate = un->Token().type == Lexing::TokenType::OP_SUB;
+
+        // BNOT is integer-only so in a float context it's done as an integer
+        LanguageType inner = target;
+        if (!negate && target.IsFloating())
+            inner = DefaultIntegerType(*un->GetExpression());
+
         if (auto lit = As<Parsing::Integer>(un->GetSlot()))
         {
-            if (!target.FitsLiteral(lit->Value(), true))
+            if (!inner.FitsLiteral(lit->Value(), negate))
             {
-                Error::Report(std::format("Literal '{}' does not fit in {}", lit->Token().lexeme, target.ToString()), lit->Token(), ErrorCode::E3004_LITERAL_DOES_NOT_FIT);
+                Error::Report(std::format("Literal '{}' does not fit in {}", lit->Token().lexeme, inner.ToString()), lit->Token(), ErrorCode::E3004_LITERAL_DOES_NOT_FIT);
                 FileTracker::AddError(lit->Token().file);
                 return;
             }
 
-            lit->SetType(target);
+            lit->SetType(inner);
         }
         else
         {
-            Finalise(un->GetSlot(), target);
+            Coerce(un->GetSlot(), inner);
         }
-        slot->SetType(target);
+
+        slot->SetType(inner);
     }
     else if (auto bin = As<Parsing::BinaryOp>(slot))
     {
-        Finalise(bin->LeftSlot(), target);
-        Finalise(bin->RightSlot(), target);
-        slot->SetType(target);
+        // %, bitwise and shifts are integer-only
+        LanguageType inner = target;
+        if (bin->IsIntegerOnly() && target.IsFloating())
+            inner = DefaultIntegerType(*bin);
+
+        Coerce(bin->LeftSlot(), inner);
+        Coerce(bin->RightSlot(), inner);
+        slot->SetType(inner);
     }
 }
 

@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// / is not integer-only, so the untyped 7 / 2 takes the float context: 3.5, not 3
+PROGRAM DO
+    DEF I32 Main DO
+        IF 2.5 + 7 / 2 == 6.0 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

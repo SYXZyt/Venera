@@ -1,5 +1,4 @@
 #include "BinaryOp.h"
-#include "BinaryOp.h"
 #include <print>
 #include <string>
 #include <venera/Helpers.h>
@@ -26,6 +25,18 @@ bool Venera::Parsing::BinaryOp::IsShift() const {
     return IsOneOf(mOp.type,
         Lexing::TokenType::KW_SHL,
         Lexing::TokenType::KW_SHR);
+}
+
+bool Venera::Parsing::BinaryOp::IsBitwise() const
+{
+    return IsOneOf(mOp.type,
+        Lexing::TokenType::KW_BAND,
+        Lexing::TokenType::KW_BOR,
+        Lexing::TokenType::KW_BXOR);
+}
+
+bool Venera::Parsing::BinaryOp::IsIntegerOnly() const {
+    return mOp.type == Lexing::TokenType::OP_MOD || IsBitwise() || IsShift();
 }
 
 void Venera::Parsing::BinaryOp::Dump(int indent)

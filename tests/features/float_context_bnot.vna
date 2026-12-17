@@ -1,0 +1,11 @@
+// expect: exit 1
+// expect: no warnings
+// BNOT is integer-only: the untyped BNOT 1 is done as I32 (-2), then cast to F64
+PROGRAM DO
+    DEF I32 Main DO
+        IF 2.5 + BNOT 1 == 0.5 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END
