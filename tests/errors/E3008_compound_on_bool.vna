@@ -1,0 +1,12 @@
+// expect: error E3008
+// flag ADD 1 is flag WRITE flag + 1: arithmetic on a BOOL
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            BOOL flag
+        END
+        flag WRITE TRUE
+        flag ADD 1
+        RETURN 0
+    END
+END

@@ -1,0 +1,11 @@
+// expect: error E3017
+// Names are case-sensitive: Total is not total
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 total
+        END
+        total WRITE 1
+        RETURN Total
+    END
+END

@@ -1,0 +1,16 @@
+// expect: exit 15
+// An inner block can read and write a variable it doesn't shadow
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 x
+        END
+        x WRITE 5
+        DO
+            NAME DO I32 y END
+            y WRITE 10
+            x ADD y
+        END
+        RETURN x
+    END
+END

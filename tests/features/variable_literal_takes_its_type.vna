@@ -1,0 +1,16 @@
+// expect: exit 1
+// expect: no warnings
+// small + 1 is U8 arithmetic: the 1 takes small's type, so 255 + 1 wraps to 0
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            U8 small
+        END
+        small WRITE 255
+        small WRITE small + 1
+        IF small == 0 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

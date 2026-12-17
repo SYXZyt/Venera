@@ -1,0 +1,13 @@
+// expect: exit 6
+// Several names of one type on one line
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 a, b, c
+        END
+        a WRITE 1
+        b WRITE 2
+        c WRITE 3
+        RETURN a + b + c
+    END
+END

@@ -1,0 +1,11 @@
+// expect: exit 42
+// expect: no warnings
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 x
+        END
+        x WRITE 42
+        RETURN x
+    END
+END

@@ -1,0 +1,12 @@
+// expect: exit 2
+// expect: no warnings
+// CAST of a variable truncates toward zero and never warns
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            F64 f
+        END
+        f WRITE 2.9
+        RETURN CAST f AS I32
+    END
+END

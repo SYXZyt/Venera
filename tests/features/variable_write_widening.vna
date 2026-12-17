@@ -1,0 +1,19 @@
+// expect: exit 1
+// expect: no warnings
+// I32 -> I64 and U8 -> I32 are widening: silent
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 i
+            I64 big
+            U8 small
+        END
+        small WRITE 200
+        i WRITE small
+        big WRITE i
+        IF big == 200 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

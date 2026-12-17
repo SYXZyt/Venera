@@ -1,0 +1,12 @@
+// expect: error E3004
+// small ADD 1000: the 1000 takes small's type, U8, and doesn't fit
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            U8 small
+        END
+        small WRITE 1
+        small ADD 1000
+        RETURN 0
+    END
+END

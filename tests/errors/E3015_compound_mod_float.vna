@@ -1,0 +1,12 @@
+// expect: error E3015
+// f MOD 2 is f WRITE f % 2, and % needs integers
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            F64 f
+        END
+        f WRITE 5.0
+        f MOD 2
+        RETURN 0
+    END
+END

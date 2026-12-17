@@ -1,0 +1,11 @@
+// expect: error E3016
+// Same block, different lines and types: still a duplicate
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 a
+            F64 a
+        END
+        RETURN 0
+    END
+END

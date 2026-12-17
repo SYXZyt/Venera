@@ -1,0 +1,12 @@
+// expect: exit 20
+// The right side reads x before the write: 5 * 2 + 5 * 2
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 x
+        END
+        x WRITE 5
+        x WRITE x * 2 + x * 2
+        RETURN x
+    END
+END

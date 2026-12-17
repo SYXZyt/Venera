@@ -1,0 +1,18 @@
+// expect: exit 1
+// expect: no warnings
+// Compound assignment on an F64: the literals take F64
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            F64 f
+        END
+        f WRITE 1.5
+        f ADD 1
+        f MUL 2
+        f DIV 4
+        IF f == 1.25 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

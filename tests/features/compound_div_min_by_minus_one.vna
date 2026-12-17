@@ -1,0 +1,17 @@
+// expect: exit 1
+// x DIV -1 follows the same rules as x / -1: MIN / -1 == MIN, no crash
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 x, y
+        END
+        x WRITE -2147483648
+        x DIV -1
+        y WRITE -2147483648
+        y MOD -1
+        IF x == -2147483648 AND y == 0 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

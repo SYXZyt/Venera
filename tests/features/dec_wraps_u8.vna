@@ -1,0 +1,11 @@
+// expect: exit 255
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            U8 small
+        END
+        small WRITE 0
+        small DEC
+        RETURN small
+    END
+END

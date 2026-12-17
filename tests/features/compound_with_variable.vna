@@ -1,0 +1,12 @@
+// expect: exit 30
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 total, step
+        END
+        total WRITE 10
+        step WRITE 5
+        total ADD step * 4
+        RETURN total
+    END
+END

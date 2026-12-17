@@ -1,0 +1,11 @@
+// expect: error E3017
+// y belongs to the inner block and is gone after its END
+PROGRAM DO
+    DEF I32 Main DO
+        DO
+            NAME DO I32 y END
+            y WRITE 1
+        END
+        RETURN y
+    END
+END

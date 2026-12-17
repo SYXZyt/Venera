@@ -1,0 +1,15 @@
+// expect: exit 1
+// expect: no warnings
+// An untyped literal written to an F64 takes F64: no conversion warning
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            F64 f
+        END
+        f WRITE 3
+        IF f / 2 == 1.5 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

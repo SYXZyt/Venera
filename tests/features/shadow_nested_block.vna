@@ -1,0 +1,15 @@
+// expect: exit 1
+// The inner x is a different variable: writing it doesn't touch the outer one
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 x
+        END
+        x WRITE 1
+        DO
+            NAME DO I32 x END
+            x WRITE 99
+        END
+        RETURN x
+    END
+END

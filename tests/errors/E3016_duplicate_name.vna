@@ -1,0 +1,9 @@
+// expect: error E3016
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 a, a
+        END
+        RETURN 0
+    END
+END

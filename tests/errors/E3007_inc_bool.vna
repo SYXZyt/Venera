@@ -1,0 +1,11 @@
+// expect: error E3007
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            BOOL flag
+        END
+        flag WRITE TRUE
+        flag INC
+        RETURN 0
+    END
+END

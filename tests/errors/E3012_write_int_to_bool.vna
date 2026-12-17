@@ -1,0 +1,11 @@
+// expect: error E3012
+// Nothing converts to BOOL implicitly, not even a literal
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            BOOL flag
+        END
+        flag WRITE 1
+        RETURN 0
+    END
+END

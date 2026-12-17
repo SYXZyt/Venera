@@ -1,0 +1,13 @@
+// expect: exit 3
+// The last WRITE wins
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 x
+        END
+        x WRITE 1
+        x WRITE 2
+        x WRITE 3
+        RETURN x
+    END
+END

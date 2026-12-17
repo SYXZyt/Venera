@@ -1,0 +1,24 @@
+// expect: exit 2
+// IF, ELSE IF and ELSE are separate scopes, so each can declare the same name
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 pick, result
+        END
+        pick WRITE 2
+        IF pick == 1 DO
+            NAME DO I32 tmp END
+            tmp WRITE 1
+            result WRITE tmp
+        ELSE IF pick == 2 DO
+            NAME DO I32 tmp END
+            tmp WRITE 2
+            result WRITE tmp
+        ELSE DO
+            NAME DO F64 tmp END
+            tmp WRITE 3.0
+            result WRITE 3
+        END
+        RETURN result
+    END
+END

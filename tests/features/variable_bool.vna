@@ -1,0 +1,15 @@
+// expect: exit 1
+// A BOOL variable holds a comparison and works with NOT, AND and as an IF condition
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            BOOL big, small
+        END
+        big WRITE 10 > 5
+        small WRITE NOT big
+        IF big AND NOT small DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

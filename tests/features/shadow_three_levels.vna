@@ -1,0 +1,22 @@
+// expect: exit 123
+// Each level sees its own x; the outer ones are unchanged afterwards
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 x, result
+        END
+        x WRITE 1
+        DO
+            NAME DO I32 x END
+            x WRITE 2
+            DO
+                NAME DO I32 x END
+                x WRITE 3
+                result WRITE x
+            END
+            result ADD x * 10
+        END
+        result ADD x * 100
+        RETURN result
+    END
+END

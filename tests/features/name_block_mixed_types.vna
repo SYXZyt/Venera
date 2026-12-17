@@ -1,0 +1,23 @@
+// expect: exit 1
+// expect: no warnings
+// One NAME block, several types, each keeps its own type
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 i
+            U8 u
+            I64 big
+            F64 f
+            BOOL flag
+        END
+        i WRITE -7
+        u WRITE 200
+        big WRITE 5000000000
+        f WRITE 2.5
+        flag WRITE i < 0
+        IF flag AND u == 200 AND big == 5000000000 AND f == 2.5 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

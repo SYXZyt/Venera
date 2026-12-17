@@ -1,0 +1,10 @@
+// expect: error E3004
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            U32 u
+        END
+        u WRITE -1
+        RETURN 0
+    END
+END

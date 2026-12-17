@@ -1,0 +1,12 @@
+// expect: exit 20
+// x MUL 2 + 3 means x WRITE x * (2 + 3), not (x * 2) + 3
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 x
+        END
+        x WRITE 4
+        x MUL 2 + 3
+        RETURN x
+    END
+END

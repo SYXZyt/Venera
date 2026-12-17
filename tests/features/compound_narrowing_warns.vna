@@ -1,0 +1,14 @@
+// expect: warning W3000
+// small ADD total is computed as I32 (the common type), and writing I32 back to U8 narrows
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 total
+            U8 small
+        END
+        total WRITE 1
+        small WRITE 1
+        small ADD total
+        RETURN 0
+    END
+END

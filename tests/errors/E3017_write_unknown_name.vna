@@ -1,0 +1,7 @@
+// expect: error E3017
+PROGRAM DO
+    DEF I32 Main DO
+        missing WRITE 1
+        RETURN 0
+    END
+END

@@ -1,0 +1,16 @@
+// expect: exit 1
+// expect: no warnings
+// small ADD 1: the 1 takes U8, so the result is U8 and writing it back is silent
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            U8 small
+        END
+        small WRITE 250
+        small ADD 10                // 260 wraps to 4
+        IF small == 4 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

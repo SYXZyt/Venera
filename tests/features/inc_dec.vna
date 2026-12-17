@@ -1,0 +1,13 @@
+// expect: exit 11
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 x
+        END
+        x WRITE 10
+        x INC
+        x INC
+        x DEC
+        RETURN x
+    END
+END

@@ -1,0 +1,10 @@
+// expect: error E2007
+// Every declaration starts with a type
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            a, b
+        END
+        RETURN 0
+    END
+END

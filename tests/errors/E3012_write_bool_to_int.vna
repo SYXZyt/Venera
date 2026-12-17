@@ -1,0 +1,10 @@
+// expect: error E3012
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 x
+        END
+        x WRITE 1 == 1
+        RETURN 0
+    END
+END

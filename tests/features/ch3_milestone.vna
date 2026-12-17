@@ -1,0 +1,20 @@
+// expect: exit 30
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 total, step
+            U8 small
+        END
+        total WRITE 10
+        step WRITE 5
+        total ADD step * 4          // 30
+        small WRITE 255
+        small INC                   // wraps to 0
+        DO
+            NAME DO I32 total END   // shadows the outer total
+            total WRITE 99
+        END
+        IF small == 0 DO RETURN total END
+        RETURN 0
+    END
+END

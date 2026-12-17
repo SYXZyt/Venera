@@ -1,0 +1,14 @@
+// expect: exit 44
+// expect: warning W3000
+// I32 -> U8 is narrowing: it warns, still builds, and truncates (300 mod 256 = 44)
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 total
+            U8 small
+        END
+        total WRITE 300
+        small WRITE total
+        RETURN small
+    END
+END

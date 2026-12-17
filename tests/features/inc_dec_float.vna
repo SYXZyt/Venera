@@ -1,0 +1,17 @@
+// expect: exit 1
+// INC and DEC on a float add and subtract 1.0
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            F64 f
+        END
+        f WRITE 0.5
+        f INC
+        f INC
+        f DEC
+        IF f == 1.5 DO
+            RETURN 1
+        END
+        RETURN 0
+    END
+END

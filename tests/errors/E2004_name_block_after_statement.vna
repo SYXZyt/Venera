@@ -1,0 +1,10 @@
+// expect: error E2004
+// A NAME block must come first in its block; after a statement it isn't a statement
+PROGRAM DO
+    DEF I32 Main DO
+        RETURN 0
+        NAME DO
+            I32 x
+        END
+    END
+END

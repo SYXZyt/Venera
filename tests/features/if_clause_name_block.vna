@@ -1,0 +1,16 @@
+// expect: exit 7
+// Each IF clause can start with its own NAME block
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 result
+        END
+        result WRITE 0
+        IF result == 0 DO
+            NAME DO I32 tmp END
+            tmp WRITE 7
+            result WRITE tmp
+        END
+        RETURN result
+    END
+END

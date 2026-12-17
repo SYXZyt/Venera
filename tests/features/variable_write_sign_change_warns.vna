@@ -1,0 +1,13 @@
+// expect: warning W3001
+// I32 -> U32 is the same width but changes sign
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 i
+            U32 u
+        END
+        i WRITE 5
+        u WRITE i
+        RETURN 0
+    END
+END

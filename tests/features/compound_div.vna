@@ -1,0 +1,12 @@
+// expect: exit 3
+// Integer division truncates: 10 / 3 = 3
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 x
+        END
+        x WRITE 10
+        x DIV 3
+        RETURN x
+    END
+END

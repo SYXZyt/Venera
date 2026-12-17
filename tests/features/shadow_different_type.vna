@@ -1,0 +1,19 @@
+// expect: exit 1
+// expect: no warnings
+// A shadowing variable can have a different type
+PROGRAM DO
+    DEF I32 Main DO
+        NAME DO
+            I32 x
+        END
+        x WRITE 1
+        DO
+            NAME DO F64 x END
+            x WRITE 2.5
+            IF x == 2.5 DO
+                RETURN 1
+            END
+        END
+        RETURN 0
+    END
+END
