@@ -34,6 +34,8 @@ namespace Venera::Lexing
             { "SHL", TokenType::KW_SHL },
             { "SHR", TokenType::KW_SHR },
             { "WRITE", TokenType::KW_WRITE },
+            { "INC", TokenType::KW_INC },
+            { "DEC", TokenType::KW_DEC },
             { "ADD", TokenType::CA_ADD },
             { "SUB", TokenType::CA_SUB },
             { "MUL", TokenType::CA_MUL },

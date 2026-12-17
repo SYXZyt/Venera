@@ -1,4 +1,8 @@
 PROGRAM DO
+    NAME DO
+        F64 global
+    END
+
     DEF I32 Main DO
         NAME DO
             I32 x, y

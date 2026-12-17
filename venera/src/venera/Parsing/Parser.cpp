@@ -5,6 +5,7 @@
 #include "Parser.h"
 #include "Parser.h"
 #include "Parser.h"
+#include "Parser.h"
 #include <venera/Error.h>
 #include <venera/FileTracker.h>
 #include <venera/Helpers.h>
@@ -610,6 +611,16 @@ std::shared_ptr<Venera::Parsing::Block> Venera::Parsing::Parser::ParseBlock()
 
     Lexing::Token blockBegin = Current();
 
+    std::vector<std::shared_ptr<VariableDeclaration>> names;
+    if (Check(Lexing::TokenType::KW_NAME))
+    {
+        std::optional name = ParseNameBlock();
+        if (!name)
+            return nullptr;
+
+        names = std::move(*name);
+    }
+
     std::vector<std::shared_ptr<Statement>> statements;
     while (mCurrent <= mTokens.size() && Current().type != Lexing::TokenType::KW_END)
     {
@@ -623,7 +634,60 @@ std::shared_ptr<Venera::Parsing::Block> Venera::Parsing::Parser::ParseBlock()
     if (!Expect(Lexing::TokenType::KW_END, "Expected 'END'", ErrorCode::E2003_EXPECTED_BLOCK))
         return nullptr;
 
-    return std::make_shared<Block>(blockBegin, std::move(statements));
+    return std::make_shared<Block>(blockBegin, std::move(statements), names);
+}
+
+std::optional<std::vector<std::shared_ptr<Venera::Parsing::VariableDeclaration>>> Venera::Parsing::Parser::ParseNameBlock()
+{
+    if (!Expect(Lexing::TokenType::KW_NAME, "Expected 'NAME'", ErrorCode::E2014_EXPECTED_NAME))
+        return std::nullopt;
+
+    if (!Expect(Lexing::TokenType::KW_DO, "Expected 'DO' after 'NAME'", ErrorCode::E2002_NO_DO))
+        return std::nullopt;
+
+    std::vector<std::shared_ptr<VariableDeclaration>> vars;
+
+    while (!Check(Lexing::TokenType::KW_END))
+    {
+        if (!CheckEof("Expected 'END'"))
+            return std::nullopt;
+
+        std::optional type = ParseType();
+        if (!type)
+            return std::nullopt;
+
+        std::vector<Lexing::Token> identifiers;
+
+        // Check we have atleast one
+        if (!Expect(Lexing::TokenType::IDENTIFIER, "Expected variable name", ErrorCode::E2008_EXPECTED_IDENTIFIER))
+            return std::nullopt;
+
+        --mCurrent;
+
+        while (true)
+        {
+            if (!Accept(Lexing::TokenType::IDENTIFIER))
+                break;
+
+            identifiers.push_back(Last());
+
+            if (!Accept(Lexing::TokenType::COMMA))
+                break;
+
+            if (!Expect(Lexing::TokenType::IDENTIFIER, "Expected variable name after comma", ErrorCode::E2008_EXPECTED_IDENTIFIER))
+                return std::nullopt;
+
+            --mCurrent;
+        }
+
+        for (const Lexing::Token& name : identifiers)
+            vars.push_back(std::make_shared<VariableDeclaration>(name, *type));
+    }
+
+    // Move past the end
+    Accept(Lexing::TokenType::KW_END);
+
+    return vars;
 }
 
 std::shared_ptr<Venera::Parsing::Statement> Venera::Parsing::Parser::ParseStatement()
@@ -647,7 +711,14 @@ std::shared_ptr<Venera::Parsing::Statement> Venera::Parsing::Parser::ParseStatem
     }
     else if (Check(Lexing::TokenType::KW_ELSE))
     {
-        Error::Report("'else' cannot appear outside of 'if' block", Current(), ErrorCode::E2011_ELSE_OUTSIDE_OF_IF);
+        Error::Report("'ELSE' cannot appear outside of 'IF' block", Current(), ErrorCode::E2011_ELSE_OUTSIDE_OF_IF);
+        FileTracker::AddError(Current().file);
+        Sync();
+        return nullptr;
+    }
+    else if (Check(Lexing::TokenType::KW_NAME))
+    {
+        Error::Report("'NAME' must appear at the start of a block", Current(), ErrorCode::E2015_UNEXPECTED_NAME);
         FileTracker::AddError(Current().file);
         Sync();
         return nullptr;
@@ -699,8 +770,26 @@ std::shared_ptr<Venera::Parsing::Program> Venera::Parsing::Parser::Parse()
     if (!Expect(Lexing::TokenType::KW_DO, "Expected 'DO'", ErrorCode::E2002_NO_DO))
         return nullptr;
 
+    std::vector<std::shared_ptr<VariableDeclaration>> names;
+    if (Check(Lexing::TokenType::KW_NAME))
+    {
+        std::optional name = ParseNameBlock();
+        if (!name)
+            return nullptr;
+
+        names = std::move(*name);
+    }
+
     while (mCurrent < mTokens.size() && Current().type != Lexing::TokenType::KW_END)
     {
+        if (Check(Lexing::TokenType::KW_NAME))
+        {
+            Error::Report("'NAME' must appear at the start of a block", Current(), ErrorCode::E2015_UNEXPECTED_NAME);
+            FileTracker::AddError(Current().file);
+            Sync();
+            return nullptr;
+        }
+
         std::shared_ptr declaration = ParseFunctionDef();
         if (!declaration)
             return nullptr;
@@ -711,7 +800,7 @@ std::shared_ptr<Venera::Parsing::Program> Venera::Parsing::Parser::Parse()
     if (!Expect(Lexing::TokenType::KW_END, "Expected 'END'", ErrorCode::E2009_EXPECTED_END))
         return nullptr;
 
-    return std::make_shared<Program>(programCode, name, program);
+    return std::make_shared<Program>(programCode, name, program, names);
 }
 
 Venera::Parsing::Parser::Parser(std::vector<Lexing::Token> tokens) :

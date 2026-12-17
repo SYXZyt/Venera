@@ -75,11 +75,11 @@ namespace Venera::Parsing
         std::shared_ptr<Expression> ParseFactor();
         std::shared_ptr<Expression> ParsePrimary();
 
-
         std::optional<LanguageType> ParseType();
 
         std::shared_ptr<If> ParseIf();
         std::shared_ptr<Block> ParseBlock();
+        std::optional<std::vector<std::shared_ptr<VariableDeclaration>>> ParseNameBlock();
         std::shared_ptr<Statement> ParseStatement();
 
         std::shared_ptr<FunctionDefinition> ParseFunctionDef();

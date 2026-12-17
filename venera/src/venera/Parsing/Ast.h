@@ -14,3 +14,6 @@
 #include <venera/Parsing/Ast/If.h>
 #include <venera/Parsing/Ast/Cast.h>
 #include <venera/Parsing/Ast/LogicalOp.h>
+#include <venera/Parsing/Ast/Identifier.h>
+#include <venera/Parsing/Ast/VariableDeclaration.h>
+#include <venera/Parsing/Ast/Write.h>
