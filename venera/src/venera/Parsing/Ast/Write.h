@@ -9,6 +9,7 @@ namespace Venera::Parsing
     private:
         Lexing::Token mOp;
         std::shared_ptr<Expression> mTarget;
+        std::shared_ptr<Expression> mValue;
 
     public:
         const std::shared_ptr<Expression>& GetTarget() const {
@@ -25,10 +26,11 @@ namespace Venera::Parsing
 
         void Dump(int indent);
 
-        Write(Lexing::Token write, Lexing::Token op, std::shared_ptr<Expression> expr) :
+        Write(Lexing::Token write, Lexing::Token op, std::shared_ptr<Expression> target, std::shared_ptr<Expression> expr) :
             Statement(std::move(write)),
             mOp(std::move(op)),
-            mTarget(std::move(expr)) {
+            mTarget(std::move(target)),
+            mValue(std::move(expr)) {
         }
     };
 }

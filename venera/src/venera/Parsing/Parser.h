@@ -77,6 +77,7 @@ namespace Venera::Parsing
 
         std::optional<LanguageType> ParseType();
 
+        std::shared_ptr<Write> ParseWrite();
         std::shared_ptr<If> ParseIf();
         std::shared_ptr<Block> ParseBlock();
         std::optional<std::vector<std::shared_ptr<VariableDeclaration>>> ParseNameBlock();

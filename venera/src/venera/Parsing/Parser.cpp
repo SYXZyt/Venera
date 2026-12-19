@@ -1,11 +1,4 @@
 #include "Parser.h"
-#include "Parser.h"
-#include "Parser.h"
-#include "Parser.h"
-#include "Parser.h"
-#include "Parser.h"
-#include "Parser.h"
-#include "Parser.h"
 #include <venera/Error.h>
 #include <venera/FileTracker.h>
 #include <venera/Helpers.h>
@@ -236,6 +229,8 @@ std::shared_ptr<Venera::Parsing::Expression> Venera::Parsing::Parser::ParsePrima
         bool value = Last().type == Lexing::TokenType::LIT_TRUE;
         return std::make_shared<Boolean>(Last(), value);
     }
+    else if (Accept(Lexing::TokenType::IDENTIFIER))
+        return std::make_shared<Identifier>(Last());
 
     Error::Report("Expected expression", Current(), ErrorCode::E2005_EXPECTED_EXPRESSION);
     FileTracker::AddError(Current().file);
@@ -550,6 +545,51 @@ std::optional<Venera::LanguageType> Venera::Parsing::Parser::ParseType()
     return type;
 }
 
+std::shared_ptr<Venera::Parsing::Write> Venera::Parsing::Parser::ParseWrite()
+{
+    Lexing::Token t = Last();
+
+    /// @todo Make this a qualified name once that is added
+    std::shared_ptr target = ParsePrimary();
+    if (!target)
+        return nullptr;
+
+    if (!std::dynamic_pointer_cast<Identifier>(target))
+    {
+        Error::Report("Expected variable name", target->Token(), ErrorCode::E2008_EXPECTED_IDENTIFIER);
+        FileTracker::AddError(target->Token().file);
+        Sync();
+        return nullptr;
+    }
+
+    Lexing::Token op = Current();
+
+    if (Accept({
+        Lexing::TokenType::CA_ADD,
+        Lexing::TokenType::CA_SUB,
+        Lexing::TokenType::CA_MUL,
+        Lexing::TokenType::CA_DIV,
+        Lexing::TokenType::CA_MOD,
+        Lexing::TokenType::KW_WRITE,
+        }))
+    {
+        std::shared_ptr expr = ParseExpression();
+        if (!expr)
+            return nullptr;
+
+        return std::make_shared<Write>(t, op, target, expr);
+    }
+    else if (Accept({ Lexing::TokenType::KW_INC, Lexing::TokenType::KW_DEC }))
+    {
+        return std::make_shared<Write>(t, op, target, nullptr);
+    }
+
+    Error::Report("Expected 'WRITE'", op, ErrorCode::E2016_EXPECTED_WRITE);
+    FileTracker::AddError(op.file);
+    Sync();
+    return nullptr;
+}
+
 std::shared_ptr<Venera::Parsing::If> Venera::Parsing::Parser::ParseIf()
 {
     auto TryParseBranch = [&](std::shared_ptr<IfBranch>& branch) -> bool
@@ -723,6 +763,8 @@ std::shared_ptr<Venera::Parsing::Statement> Venera::Parsing::Parser::ParseStatem
         Sync();
         return nullptr;
     }
+    else if (Check(Lexing::TokenType::IDENTIFIER))
+        return ParseWrite();
     else if (!CheckEof())
     {
         return nullptr;

@@ -1,14 +1,15 @@
 PROGRAM DO
-    NAME DO
-        F64 global
-    END
-
     DEF I32 Main DO
         NAME DO
             I32 x, y
-            F32 f
         END
+        
+        x WRITE 0
+        y WRITE 0
 
-        RETURN 0
+        x INC
+        y ADD 2
+
+        RETURN x + y
     END
 END
